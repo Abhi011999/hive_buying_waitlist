@@ -1,4 +1,5 @@
 "use client";
+import { productImage } from "@/lib/product-image";
 
 import { useState } from "react";
 import { motion, AnimatePresence, PanInfo } from "framer-motion";
@@ -83,7 +84,7 @@ export function ProductImageSlider({
       <div className="flex h-full w-full flex-col">
         <div className="relative flex-1 overflow-hidden rounded-xl border border-border">
           <img
-            src={allImages[0].image_url}
+            loading="lazy" decoding="async" src={productImage(allImages[0].image_url)}
             alt={productName}
             className="h-full w-full object-cover"
           />
@@ -99,7 +100,7 @@ export function ProductImageSlider({
         <AnimatePresence initial={false} custom={direction} mode="popLayout">
           <motion.img
             key={currentIndex}
-            src={allImages[currentIndex].image_url}
+            loading="lazy" decoding="async" src={productImage(allImages[currentIndex].image_url)}
             alt={`${productName} - Image ${currentIndex + 1}`}
             custom={direction}
             variants={variants}

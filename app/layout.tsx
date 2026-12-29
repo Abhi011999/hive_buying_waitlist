@@ -3,20 +3,25 @@ import type { Metadata, Viewport } from "next";
 import { Figtree } from "next/font/google";
 import Script from "next/script";
 import { Toaster } from "@/components/ui/sonner";
-import { Analytics } from "@vercel/analytics/react";
+import { Analytics } from "@vercel/analytics/next";
 import { BottomNav } from "@/components/bottom-nav";
 import { ClientProviders } from "@/components/client-providers";
 
+// Place dynamic requests near the project's Singapore database.
+export const preferredRegion = "sin1";
 const FigtreeFont = Figtree({ subsets: ["latin"] });
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
+  themeColor:"#1a2226",
   viewportFit: "cover",
 };
 
 export const metadata: Metadata = {
+  metadataBase:new URL("https://www.hivebuying.com"),
+  openGraph:{siteName:"HiveBuying",type:"website",images:["/hero-landscape.webp"]},
+  twitter:{card:"summary_large_image",images:["/hero-landscape.webp"]},
   title: "HiveBuying - Buy Together & Pay Less",
   description:
     "HiveBuying brings individuals together to buy the same product as a group, helping them pay a much lower price",
@@ -85,23 +90,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <link rel="shortcut icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.webp" />
         <link rel="manifest" href="/site.webmanifest" />
-        <meta name="description" content="Team Up, Pay Less!" />
-        <meta property="og:image" content="/opengraph-image.webp" />
-        <meta property="og:image:type" content="image/webp" />
-        <meta property="og:image:width" content="1280" />
-        <meta property="og:image:height" content="832" />
-        <meta
-          property="og:site_name"
-          content="HiveBuying — Join the Waitlist"
-        />
-        <meta
-          property="og:url"
-          content="https://hivebuying.com/"
-        />
-        <meta name="twitter:image" content="/twitter-image.webp" />
-        <meta name="twitter:image:type" content="image/webp" />
-        <meta name="twitter:image:width" content="1280" />
-        <meta name="twitter:image:height" content="832" />
       </head>
       <body className={FigtreeFont.className}>
         {/* Google Tag Manager (noscript) */}

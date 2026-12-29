@@ -117,12 +117,12 @@ function ProductCardComponent({
         </div>
       </div>
 
-      <IntentModal
+      {showIntent && <IntentModal
         open={showIntent}
         onOpenChange={setShowIntent}
         productId={product.id}
         productName={product.name}
-      />
+      />}
     </>
   );
 }

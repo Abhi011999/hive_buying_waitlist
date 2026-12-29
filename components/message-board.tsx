@@ -1,11 +1,5 @@
 "use client";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -22,67 +16,115 @@ type Message = {
 export function MessageBoard({
   productId,
   currentUserId,
+  initialPage,
   isMember,
   groupId,
   canPost = true,
 }: {
   productId: string;
   currentUserId: string | null;
+  initialPage?: { messages: Message[] } | null;
   isMember: boolean;
   groupId?: string;
   canPost?: boolean;
 }) {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [more, setMore] = useState(false);
+  const [messages, setMessages] = useState<Message[]>(
+    () => initialPage?.messages.slice(0, 50).reverse() || [],
+  );
+  const [loading, setLoading] = useState(!initialPage);
+  const [more, setMore] = useState((initialPage?.messages.length || 0) > 50);
   const [olderLoading, setOlderLoading] = useState(false);
   const [error, setError] = useState(false);
-  const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
+  const [pending, setPending] = useState<Message | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const { markAsRead } = useUnreadMessages();
   const endpoint = `/api/groups/${productId}/messages`;
-  const pageCount = useRef(1);
-  const requestVersion = useRef(0);
-  const scrollAnchor = useRef<{ height: number; top: number } | null>(null);
-  const followLatest = useRef(true);
-  const refresh = useCallback(async () => {
-    const version = ++requestVersion.current;
-    try {
-      let result: Message[] = [];
-      let hasMore = true;
-      for (let index = 0; index < pageCount.current && hasMore; index++) {
-        const first = result[0];
-        const cursor = first
-          ? `?${new URLSearchParams({ before: first.created_at, beforeId: first.id })}`
-          : "";
-        const response = await fetch(`${endpoint}${cursor}`);
-        if (!response.ok) throw new Error();
-        const data = await response.json();
-        result = [...(data.messages || []), ...result];
-        hasMore = data.hasMore;
-      }
-      if (version !== requestVersion.current) return;
-      const box = list.current;
-      followLatest.current =
-        !box || box.scrollHeight - box.scrollTop - box.clientHeight < 70;
-      setMessages(result);
-      setMore(hasMore);
-      setError(false);
-      await markAsRead(productId);
-    } catch {
-      if (version === requestVersion.current) setError(true);
-    } finally {
-      if (version === requestVersion.current) setLoading(false);
-    }
-  }, [endpoint, productId, markAsRead]);
+  const anchor = useRef<{ height: number; top: number } | null>(null);
+  const following = useRef(true);
+  const lastSeen = useRef("");
+  const [atEnd, setAtEnd] = useState(true);
+  const [visible, setVisible] = useState(!isMember);
+  const [inView, setInView] = useState(false);
+  const posting = useRef(false);
+  useEffect(() => {
+    const box = list.current;
+    if (!box) return;
+    setVisible(!document.hidden);
+    const observer = new IntersectionObserver(([entry]) =>
+      setInView(entry.isIntersecting),
+    );
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+  const loadedOlder = useRef(false);
+  const initialLoaded = useRef(!!initialPage);
+  const last = messages.at(-1);
+  useEffect(() => {
+    if (
+      !last ||
+      !inView ||
+      !atEnd ||
+      !visible ||
+      lastSeen.current === last.id ||
+      document.hidden
+    )
+      return;
+    lastSeen.current = last.id;
+    void markAsRead(productId);
+  }, [last, inView, atEnd, visible, markAsRead, productId]);
+
   useEffect(() => {
     if (!isMember || !groupId) return;
-    pageCount.current = 1;
-    setLoading(true);
-    setMessages([]);
-    void refresh();
     const supabase = createClient();
+    const controller = new AbortController();
+    let inFlight = false;
+    let queued = false;
+    async function refresh() {
+      if (document.hidden || controller.signal.aborted) return;
+      if (inFlight) {
+        queued = true;
+        return;
+      }
+      inFlight = true;
+      try {
+        const response = await fetch(endpoint, { signal: controller.signal });
+        if (response.status === 403) setMessages([]);
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (data.groupId !== groupId) {
+          setMessages([]);
+          throw new Error();
+        }
+        const fresh: Message[] = data.messages;
+        setMessages((current) => {
+          // Keep older pages in memory and reconcile just the live window.
+          if (!fresh.length || !data.hasMore) return fresh;
+          if (!current.some((m) => m.id === fresh[0].id)) return fresh;
+          const first = fresh[0];
+          const earlier = current.filter(
+            (m) =>
+              m.created_at < first.created_at ||
+              (m.created_at === first.created_at && m.id < first.id),
+          );
+          return [...earlier, ...fresh];
+        });
+        if (!loadedOlder.current || !data.hasMore) setMore(data.hasMore);
+        setError(false);
+      } catch {
+        if (!controller.signal.aborted) setError(true);
+      } finally {
+        inFlight = false;
+        if (!controller.signal.aborted) setLoading(false);
+        if (queued) {
+          queued = false;
+          void refresh();
+        }
+      }
+    }
+    const onVisible = () => {
+      setVisible(!document.hidden);
+      if (!document.hidden) void refresh();
+    };
     const channel = supabase
       .channel(`discussion-${groupId}`)
       .on(
@@ -93,59 +135,100 @@ export function MessageBoard({
           event: "*",
           filter: `group_id=eq.${groupId}`,
         },
-        () => void refresh(),
+        (event) => {
+          if (
+            event.eventType === "INSERT" &&
+            posting.current &&
+            event.new.user_id === currentUserId
+          )
+            return;
+          void refresh();
+        },
       )
       .subscribe();
-    const timer = setInterval(refresh, 30000);
+    if (!initialLoaded.current) void refresh();
+    // RLS can suppress events for removed messages.
+    const timer = setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("hive-reload-chat", refresh);
     return () => {
-      requestVersion.current += 1;
+      controller.abort();
       clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("hive-reload-chat", refresh);
       void supabase.removeChannel(channel);
     };
-  }, [groupId, isMember, refresh]);
+  }, [endpoint, groupId, isMember, currentUserId]);
   useLayoutEffect(() => {
     const box = list.current;
     if (!box) return;
-    if (scrollAnchor.current) {
+    if (anchor.current) {
       box.scrollTop =
-        scrollAnchor.current.top +
-        box.scrollHeight -
-        scrollAnchor.current.height;
-      scrollAnchor.current = null;
-    } else if (followLatest.current) {
-      box.scrollTop = box.scrollHeight;
-    }
-  }, [messages]);
+        anchor.current.top + box.scrollHeight - anchor.current.height;
+      anchor.current = null;
+    } else if (following.current) box.scrollTop = box.scrollHeight;
+  }, [messages, pending]);
   async function loadOlder() {
     if (!messages.length || olderLoading) return;
-    const box = list.current;
-    if (box)
-      scrollAnchor.current = { height: box.scrollHeight, top: box.scrollTop };
     setOlderLoading(true);
-    pageCount.current += 1;
-    await refresh();
-    setOlderLoading(false);
-  }
-  async function send(e: React.FormEvent) {
-    e.preventDefault();
-    if (!text.trim() || sending) return;
-    setSending(true);
     try {
-      const res = await fetch(endpoint, {
+      const first = messages[0];
+      const cursor = new URLSearchParams({
+        before: first.created_at,
+        beforeId: first.id,
+      });
+      const response = await fetch(`${endpoint}?${cursor}`);
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (data.groupId !== groupId) throw new Error();
+      const box = list.current;
+      if (box)
+        anchor.current = { height: box.scrollHeight, top: box.scrollTop };
+      loadedOlder.current = true;
+      setMessages((current) => {
+        const ids = new Set(current.map((m) => m.id));
+        return [
+          ...data.messages.filter((m: Message) => !ids.has(m.id)),
+          ...current,
+        ];
+      });
+      setMore(data.hasMore);
+    } catch {
+      toast.error("Could not load older messages.");
+    } finally {
+      setOlderLoading(false);
+    }
+  }
+  async function send(content: string) {
+    following.current = true;
+    setAtEnd(true);
+    posting.current = true;
+    setPending({
+      id: "pending",
+      content,
+      created_at: new Date().toISOString(),
+      user_id: currentUserId!,
+    });
+    try {
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: text }),
+        body: JSON.stringify({ content, groupId }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      setText("");
-      await refresh();
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Message could not be sent",
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      setMessages((current) =>
+        current.some((m) => m.id === data.message.id)
+          ? current
+          : [...current, data.message],
       );
+      return true;
+    } catch {
+      toast.error("Message could not be sent. Your text is in the composer.");
+      return false;
     } finally {
-      setSending(false);
+      posting.current = false;
+      setPending(null);
     }
   }
   if (!isMember)
@@ -158,6 +241,13 @@ export function MessageBoard({
     <div className="rounded-2xl border bg-card">
       <div
         ref={list}
+        onScroll={(event) => {
+          const box = event.currentTarget;
+          following.current =
+            box.scrollHeight - box.scrollTop - box.clientHeight < 50;
+          setAtEnd(following.current);
+        }}
+        style={{ overflowAnchor: "none" }}
         className="max-h-96 min-h-52 space-y-3 overflow-y-auto p-4">
         {more && (
           <button
@@ -169,16 +259,18 @@ export function MessageBoard({
         )}
         {loading ? (
           <p className="text-center text-sm">Loading discussion…</p>
-        ) : error ? (
-          <button onClick={refresh} className="text-sm underline">
+        ) : error && !messages.length ? (
+          <button
+            onClick={() => window.dispatchEvent(new Event("hive-reload-chat"))}
+            className="text-sm underline">
             Could not load discussion. Try again.
           </button>
-        ) : !messages.length ? (
+        ) : !messages.length && !pending ? (
           <p className="py-7 text-center text-sm text-foreground/50">
             No messages yet. Say hello!
           </p>
         ) : (
-          messages.map((m) => {
+          (pending ? [...messages, pending] : messages).map((m) => {
             const own = m.user_id === currentUserId;
             return (
               <div key={m.id} className={`flex ${own ? "justify-end" : ""}`}>
@@ -190,11 +282,15 @@ export function MessageBoard({
                     </p>
                   )}
                   <p className="text-sm">{m.content}</p>
-                  <p className="text-[10px] opacity-60">
-                    {new Date(m.created_at).toLocaleString([], {
-                      dateStyle: "short",
-                      timeStyle: "short",
-                    })}
+                  <p
+                    suppressHydrationWarning
+                    className="text-[10px] opacity-60">
+                    {m.id === "pending"
+                      ? "Sending…"
+                      : new Date(m.created_at).toLocaleString([], {
+                          dateStyle: "short",
+                          timeStyle: "short",
+                        })}
                   </p>
                 </div>
               </div>
@@ -203,25 +299,49 @@ export function MessageBoard({
         )}
       </div>
       {canPost ? (
-        <form onSubmit={send} className="flex gap-2 border-t p-3">
-          <Input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            maxLength={1000}
-            placeholder="Type a message…"
-          />
-          <Button
-            size="icon"
-            disabled={sending || !text.trim()}
-            aria-label="Send message">
-            <Send size={16} />
-          </Button>
-        </form>
+        <Composer send={send} sending={!!pending} />
       ) : (
         <p className="border-t p-3 text-center text-xs text-foreground/60">
           This group&apos;s discussion is closed.
         </p>
       )}
     </div>
+  );
+}
+
+// Keep keystrokes local so long discussions don't rerender with every letter.
+function Composer({
+  send,
+  sending,
+}: {
+  send: (content: string) => Promise<boolean>;
+  sending: boolean;
+}) {
+  const [text, setText] = useState("");
+  return (
+    <form
+      className="flex gap-2 border-t p-3"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (!text.trim() || sending) return;
+        const draft = text;
+        setText("");
+        if (!(await send(draft)))
+          setText((current) => (current ? draft + " " + current : draft));
+      }}>
+      <Input
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        maxLength={1000}
+        placeholder="Type a message…"
+        className="text-base sm:text-sm"
+      />
+      <Button
+        size="icon"
+        disabled={sending || !text.trim()}
+        aria-label="Send message">
+        <Send size={16} />
+      </Button>
+    </form>
   );
 }

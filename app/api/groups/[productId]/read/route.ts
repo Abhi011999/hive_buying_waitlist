@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient, getSessionUser } from "@/lib/supabase/server";
+import { createClient, getBuyerId } from "@/lib/supabase/server";
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ productId: string }> },
 ) {
-  if (!(await getSessionUser()))
+  if (!(await getBuyerId()))
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { productId } = await params;
   const supabase = await createClient();

@@ -6,6 +6,7 @@ import {
   useEffect,
   useCallback,
   useMemo,
+  useRef,
 } from "react";
 import { createClient } from "@/lib/supabase/client";
 type Counts = {
@@ -35,53 +36,74 @@ export function UnreadMessagesProvider({
     totalUnread: 0,
   });
   const [loading, setLoading] = useState(true);
+  const version = useRef(0);
   const refetch = useCallback(async () => {
+    const current = ++version.current;
     try {
-      const res = await fetch("/api/groups/unread");
-      if (res.ok) setData(await res.json());
+      const { data, error } = await createClient().rpc("hive_unread");
+      if (!error && current === version.current) {
+        const unreadCounts: Record<string, number> = data || {};
+        setData({
+          unreadCounts,
+          totalUnread: Object.values(unreadCounts).reduce(
+            (sum, n) => sum + Number(n),
+            0,
+          ),
+        });
+      }
     } finally {
       setLoading(false);
     }
   }, []);
   useEffect(() => {
     const supabase = createClient();
+    let userId: string | undefined;
+    let timer: ReturnType<typeof setTimeout>;
     const refresh = () => {
-      void refetch();
+      clearTimeout(timer);
+      if (userId && !document.hidden) timer = setTimeout(refetch, 150);
     };
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(() => {
-      setTimeout(refresh, 0);
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (userId === session?.user.id) {
+        if (!userId) setLoading(false);
+        return;
+      }
+      userId = session?.user.id;
+      version.current++;
+      clearTimeout(timer);
+      setData({ unreadCounts: {}, totalUnread: 0 });
+      if (userId) refresh();
+      else setLoading(false);
     });
-    const channel = supabase
-      .channel("hive-unread")
-      .on(
-        "postgres_changes",
-        { schema: "public", table: "group_messages", event: "*" },
-        refresh,
-      )
-      .subscribe();
-    const timer = setInterval(refresh, 30000);
+    const interval = setInterval(refresh, 90000);
     window.addEventListener("focus", refresh);
-    refresh();
+    window.addEventListener("hive-message", refresh);
     return () => {
       subscription.unsubscribe();
-      void supabase.removeChannel(channel);
-      clearInterval(timer);
+      clearTimeout(timer);
+      clearInterval(interval);
       window.removeEventListener("focus", refresh);
+      window.removeEventListener("hive-message", refresh);
     };
   }, [refetch]);
-  const markAsRead = useCallback(
-    async (productId: string) => {
-      try {
-        const res = await fetch(`/api/groups/${productId}/read`, {
-          method: "POST",
-        });
-        if (res.ok) await refetch();
-      } catch {}
-    },
-    [refetch],
-  );
+  const markAsRead = useCallback(async (productId: string) => {
+    const { error } = await createClient().rpc("hive_mark_read", {
+      pid: productId,
+      mark_status: false,
+    });
+    if (error) return;
+    version.current++;
+    setData((current) => {
+      const count = current.unreadCounts[productId];
+      if (!count) return current;
+      return {
+        unreadCounts: { ...current.unreadCounts, [productId]: 0 },
+        totalUnread: Math.max(0, current.totalUnread - count),
+      };
+    });
+  }, []);
   const value = useMemo(
     () => ({ ...data, loading, refetch, markAsRead }),
     [data, loading, refetch, markAsRead],

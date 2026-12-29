@@ -41,14 +41,11 @@ export default function HomePage({ stats }: { stats: { users: number; categories
       {/* Hero Section with Background Image */}
       <section className="relative w-full min-h-screen flex items-center justify-center">
         {/* Background Image - Landscape for desktop, Portrait for mobile */}
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat md:hidden"
-          style={{ backgroundImage: "url('/hero-portrait.jpg')" }}
-        />
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat hidden md:block"
-          style={{ backgroundImage: "url('/hero-landscape.jpg')" }}
-        />
+        <picture className="absolute inset-0">
+          <source media="(max-width: 767px)" srcSet="/hero-portrait.webp" />
+          <img src="/hero-landscape.webp" alt="" fetchPriority="high"
+            className="h-full w-full object-cover object-center" />
+        </picture>
 
         {/* Black overlay for better text readability */}
         <div className="absolute inset-0 bg-black/65" />

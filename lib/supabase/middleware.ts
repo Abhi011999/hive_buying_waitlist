@@ -29,10 +29,8 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  // Do not run code between createServerClient and supabase.auth.getUser().
-  // A simple mistake could make it very hard to debug issues with users being
-  // randomly logged out.
-  await supabase.auth.getUser();
+  // Refresh expiring tokens here. Each protected page verifies access.
+  await supabase.auth.getSession();
 
   return supabaseResponse;
 }

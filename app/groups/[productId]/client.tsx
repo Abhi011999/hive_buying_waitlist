@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ export function GroupPageClient({
   const router = useRouter();
   const { refetch } = useUnreadMessages();
   const [showIntent, setShowIntent] = useState(autoJoin);
+  const [refreshing, startTransition] = useTransition();
   const [leaving, setLeaving] = useState(false);
   async function leave() {
     if (!confirm("Leave this buying group?")) return;
@@ -38,9 +39,9 @@ export function GroupPageClient({
       });
       if (!res.ok) throw new Error();
       toast.success("You left the group");
-      await refetch();
+      void refetch();
       window.dispatchEvent(new Event("hive-group-updates"));
-      router.refresh();
+      startTransition(() => router.refresh());
     } catch {
       toast.error("Could not leave group");
     } finally {
@@ -92,11 +93,17 @@ export function GroupPageClient({
               </p>
             )}
             <div className="mt-5 flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => setShowIntent(true)}>
+              <Button
+                variant="outline"
+                disabled={leaving || refreshing}
+                onClick={() => setShowIntent(true)}>
                 Edit preferences
               </Button>
-              <Button variant="ghost" disabled={leaving} onClick={leave}>
-                Leave group
+              <Button
+                variant="ghost"
+                disabled={leaving || refreshing}
+                onClick={leave}>
+                {leaving || refreshing ? "Leaving…" : "Leave group"}
               </Button>
             </div>
           </>

@@ -26,9 +26,10 @@ export type GroupDetail = {
   status: GroupStatus;
   closes_at: string | null;
 };
+const regions = new Intl.DisplayNames(["en"], { type: "region" });
 export function countryName(code?: string | null) {
   if (!code || !/^[A-Z]{2}$/.test(code)) return "Unknown";
-  return new Intl.DisplayNames(["en"], { type: "region" }).of(code) || code;
+  return regions.of(code) || code;
 }
 export function safeRedirect(value?: string | null) {
   return value &&

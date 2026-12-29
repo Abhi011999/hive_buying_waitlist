@@ -1,4 +1,5 @@
 "use client";
+import { productImage } from "@/lib/product-image";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -121,7 +122,7 @@ export function AdminCatalogue({ onChange }: { onChange: () => void }) {
               <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-white/5">
                 {p.image_url ? (
                   <img
-                    src={p.image_url}
+                    loading="lazy" decoding="async" src={productImage(p.image_url)}
                     alt=""
                     className="h-full w-full object-contain"
                   />

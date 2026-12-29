@@ -1,4 +1,5 @@
 "use client";
+import { productImage } from "@/lib/product-image";
 
 import Link from "next/link";
 import { Users, ChevronRight, Tag } from "lucide-react";
@@ -44,7 +45,7 @@ function GroupCardComponent({ membership, memberCount, lastMessage, group }: Gro
       <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl bg-accent/20">
         {product.image_url ? (
           <img
-            src={product.image_url}
+            loading="lazy" decoding="async" src={productImage(product.image_url)}
             alt={product.name}
             className="h-full w-full object-cover"
           />

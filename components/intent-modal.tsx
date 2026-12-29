@@ -1,6 +1,6 @@
 "use client";
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect, useTransition } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -46,6 +46,8 @@ export function IntentModal({
   group?: GroupDetail | null;
 }) {
   const router = useRouter();
+  const [navigating, startTransition] = useTransition();
+  const pathname = usePathname();
   const { refetch } = useUnreadMessages();
   const [timeline, setTimeline] = useState("");
   const [country, setCountry] = useState("IN");
@@ -58,8 +60,8 @@ export function IntentModal({
       setCity(group?.member_city || "");
       setCountry(group?.country || "IN");
       createClient()
-        .auth.getUser()
-        .then(({ data }) => setAuthenticated(!!data.user));
+        .auth.getSession()
+        .then(({ data }) => setAuthenticated(!!data.session));
     }
   }, [open, group]);
   async function submit() {
@@ -81,11 +83,15 @@ export function IntentModal({
       toast.success(
         group ? "Buying preferences updated" : "You joined the buying group",
       );
-      onOpenChange(false);
-      await refetch();
+      void refetch();
       window.dispatchEvent(new Event("hive-group-updates"));
-      router.push(`/groups/${productId}`);
-      router.refresh();
+      const path = `/groups/${productId}`;
+      startTransition(() => {
+        if (pathname === path && window.location.search) router.replace(path);
+        else if (pathname === path) router.refresh();
+        else router.push(path);
+        onOpenChange(false);
+      });
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Unable to join group",
@@ -169,9 +175,13 @@ export function IntentModal({
             </div>
             <Button
               className="w-full rounded-full"
-              disabled={loading || !timeline}
+              disabled={loading || navigating || !timeline}
               onClick={submit}>
-              {loading ? "Saving…" : group ? "Save preferences" : "Join group"}
+              {loading || navigating
+                ? "Saving…"
+                : group
+                  ? "Save preferences"
+                  : "Join group"}
             </Button>
           </div>
         )}

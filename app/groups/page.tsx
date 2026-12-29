@@ -1,37 +1,23 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient, getSessionUser } from "@/lib/supabase/server";
+import { createClient, getBuyerId } from "@/lib/supabase/server";
 import Header from "@/components/header";
 import { GroupCard } from "@/components/group-card";
 import type { GroupDetail } from "@/lib/groups";
-export const metadata = { title: "My buying groups | HiveBuying" };
+export const metadata = {
+  robots: { index: false, follow: false },
+  title: "My buying groups | HiveBuying",
+};
 export default async function MyGroupsPage() {
-  const user = await getSessionUser();
+  const user = await getBuyerId();
   if (!user) redirect("/login?redirect=/groups");
   const supabase = await createClient();
-  const { data: memberships, error } = await supabase
-    .from("group_members")
-    .select(
-      "id,product_id,group_id,products(id,name,brand,image_url,discount_label)",
-    )
-    .eq("user_id", user.id)
-    .order("joined_at", { ascending: false });
-  const items = await Promise.all(
-    (memberships || []).map(async (membership) => {
-      const [{ data: group }, { data: message }] = await Promise.all([
-        supabase.rpc("hive_group_detail", { pid: membership.product_id }),
-        supabase
-          .from("group_messages")
-          .select("content,created_at")
-          .eq("group_id", membership.group_id)
-          .is("removed_at", null)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle(),
-      ]);
-      return { membership, group: group as GroupDetail | null, message };
-    }),
-  );
+  const { data, error } = await supabase.rpc("hive_my_groups");
+  const items: {
+    membership: React.ComponentProps<typeof GroupCard>["membership"];
+    group: GroupDetail;
+    message: { content: string; created_at: string } | null;
+  }[] = data || [];
   return (
     <main className="min-h-screen pb-20">
       <Header />

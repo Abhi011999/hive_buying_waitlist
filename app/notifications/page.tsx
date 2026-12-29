@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient, getSessionUser } from "@/lib/supabase/server";
 import Header from "@/components/header";
 import { NotificationList } from "./list";
+export const metadata = {title:"Notifications | HiveBuying",robots:{index:false,follow:false}};
 export default async function NotificationsPage() {
   if (!(await getSessionUser())) redirect("/login?redirect=/notifications");
   const supabase = await createClient();

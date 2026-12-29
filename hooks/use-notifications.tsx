@@ -58,25 +58,10 @@ export function NotificationProvider({
     let active = true;
     let uid: string | undefined;
     async function sync() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!active) return;
-      if (!user) {
-        setUnreadCount(0);
-        uid = undefined;
-        previous.current = {};
-        initialized.current = false;
-        return;
-      }
-      if (uid !== user.id) {
-        uid = user.id;
-        previous.current = {};
-        initialized.current = false;
-        void fetch("/api/session", { method: "POST" }).catch(() => {});
-      }
+      if (!active || !uid) return;
+      const current = uid;
       const { data } = await supabase.rpc("hive_notifications");
-      if (!active || !Array.isArray(data)) return;
+      if (!active || uid !== current || !Array.isArray(data)) return;
       setUnreadCount(data.filter((item) => item.unread).length);
       for (const item of data) {
         if (
@@ -96,42 +81,53 @@ export function NotificationProvider({
       }
       initialized.current = true;
     }
+    let channel: ReturnType<typeof supabase.channel> | undefined;
+    let scheduled: ReturnType<typeof setTimeout>;
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(() => setTimeout(sync, 0));
-    const channel = supabase
-      .channel("hive-notifications")
-      .on(
-        "postgres_changes",
-        { schema: "public", table: "group_messages", event: "INSERT" },
-        async ({ new: message }) => {
-          if (document.hasFocus() || !uid || message.user_id === uid) return;
-          const { data: membership } = await supabase
-            .from("group_members")
-            .select("id")
-            .eq("user_id", uid)
-            .eq("group_id", message.group_id)
-            .maybeSingle();
-          if (membership)
-            showNotification("New group message", {
-              body: String(message.content).slice(0, 100),
-              data: { url: `/groups/${message.product_id}` },
-              tag: `chat-${message.group_id}`,
-            });
-        },
-      )
-      .subscribe();
-    const timer = setInterval(sync, 30000);
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (uid === session?.user.id) return;
+      uid = session?.user.id;
+      previous.current = {};
+      initialized.current = false;
+      setUnreadCount(0);
+      clearTimeout(scheduled);
+      if (channel) void supabase.removeChannel(channel);
+      if (!uid) return;
+      scheduled = setTimeout(() => {
+        void fetch("/api/session", { method: "POST" }).catch(() => {});
+        void sync();
+        channel = supabase
+          .channel("hive-notifications")
+          .on(
+            "postgres_changes",
+            { schema: "public", table: "group_messages", event: "INSERT" },
+            ({ new: message }) => {
+              if (!uid || message.user_id === uid) return;
+              window.dispatchEvent(new Event("hive-message"));
+              // The Realtime subscription is already scoped by the membership RLS policy.
+              if (!document.hasFocus())
+                showNotification("New group message", {
+                  body: String(message.content).slice(0, 100),
+                  data: { url: `/groups/${message.product_id}` },
+                  tag: `chat-${message.group_id}`,
+                });
+            },
+          )
+          .subscribe();
+      }, 0);
+    });
+    const timer = setInterval(sync, 60000);
     window.addEventListener("hive-group-updates", sync);
     window.addEventListener("focus", sync);
-    void sync();
     return () => {
       active = false;
       window.removeEventListener("hive-group-updates", sync);
       window.removeEventListener("focus", sync);
       subscription.unsubscribe();
       clearInterval(timer);
-      void supabase.removeChannel(channel);
+      clearTimeout(scheduled);
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [showNotification]);
   return (

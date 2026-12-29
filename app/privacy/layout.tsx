@@ -1,17 +1,9 @@
-import type { Metadata } from "next";
-import React from "react";
-
-export const metadata: Metadata = {
-  title: "India’s Trusted Group Buying & Community Buying Platform",
+export const metadata = {
+  title: "Privacy policy | HiveBuying",
   description:
-    "We are a group buying company in India helping communities buy together and save more on every purchase. Simple, smart, and transparent.",
+    "How HiveBuying collects, uses and protects account and activity data.",
+  alternates: { canonical: "/privacy" },
 };
-
-export default function PrivacyLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return children;
 }
-

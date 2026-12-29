@@ -6,7 +6,7 @@ import Header from "@/components/header";
 import Link from "next/link";
 import { Users, Calendar, MessageSquare, TrendingUp, ChevronRight, Settings, HelpCircle, LogOut } from "lucide-react";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { robots: {index:false, follow:false},
   title: "India’s Trusted Group Buying & Community Buying Platform",
   description:
     "We are a group buying company in India helping communities buy together and save more on every purchase. Simple, smart, and transparent.",

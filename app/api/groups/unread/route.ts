@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { createClient, getSessionUser } from "@/lib/supabase/server";
+import { createClient, getBuyerId } from "@/lib/supabase/server";
 export async function GET() {
-  if (!(await getSessionUser()))
+  if (!(await getBuyerId()))
     return NextResponse.json({ unreadCounts: {}, totalUnread: 0 });
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("hive_unread");

@@ -1,3 +1,4 @@
+import { revalidateTag, revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, getSessionUser } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
@@ -11,6 +12,24 @@ export async function GET(request: NextRequest) {
   if (!supabase)
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const search = request.nextUrl.searchParams;
+  if (search.has("locations")) {
+    const ids = search.getAll("id");
+    if (ids.length > 50 || ids.some((id) => !/^[a-f0-9-]{36}$/i.test(id)))
+      return NextResponse.json({ error: "Invalid accounts" }, { status: 400 });
+    const { data, error } = await supabase
+      .from("hive_recent_locations")
+      .select("user_id,city,region,country,seen")
+      .in("user_id", ids);
+    if (error)
+      return NextResponse.json(
+        { error: "Locations unavailable" },
+        { status: 503 },
+      );
+    return NextResponse.json(
+      Object.fromEntries(data.map((row) => [row.user_id, row])),
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
   const gid = search.get("group");
   const { data, error } = search.has("catalogue")
     ? await supabase.rpc("hive_admin_catalogue")
@@ -32,7 +51,9 @@ export async function GET(request: NextRequest) {
       { status: 500 },
     );
   }
-  return NextResponse.json(data, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json(data, {
+    headers: { "Cache-Control": "private, no-store" },
+  });
 }
 export async function POST(request: NextRequest) {
   const supabase = await admin();
@@ -45,11 +66,13 @@ export async function POST(request: NextRequest) {
   else if (
     body.action === "status" &&
     typeof body.id === "string" &&
+    typeof body.expected === "string" &&
     ["open", "coordinating", "completed", "cancelled"].includes(body.status)
   )
-    result = await supabase.rpc("hive_admin_group_status", {
+    result = await supabase.rpc("hive_confirm_status", {
       gid: body.id,
-      new_status: body.status,
+      expected: body.expected,
+      next_status: body.status,
     });
   else if (
     body.action === "saveProduct" &&
@@ -60,7 +83,19 @@ export async function POST(request: NextRequest) {
       payload: body.product,
     });
   else return NextResponse.json({ error: "Invalid action" }, { status: 400 });
+  if (result.error?.code === "PT409")
+    return NextResponse.json(
+      { error: "Group status changed. Review the current status." },
+      { status: 409 },
+    );
   if (result.error)
     return NextResponse.json({ error: "Action failed" }, { status: 500 });
-  return NextResponse.json({ success: true });
+  if (body.action === "saveProduct") {
+    revalidateTag("catalogue", { expire: 0 });
+    revalidatePath("/sitemap.xml");
+  }
+  return NextResponse.json({
+    success: true,
+    status: body.action === "status" ? result.data : undefined,
+  });
 }

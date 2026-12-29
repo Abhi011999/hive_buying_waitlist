@@ -1,17 +1,9 @@
-import type { Metadata } from "next";
-import React from "react";
-
-export const metadata: Metadata = {
-  title: "Save More with Group Buying Company in India",
+export const metadata = {
+  title: "Contact support | HiveBuying",
   description:
-    "Our community buying platform brings people together to unlock better prices. Experience smart and easy group buying in India.",
+    "Contact HiveBuying for help with an account, buying group or product.",
+  alternates: { canonical: "/support" },
 };
-
-export default function SupportLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return children;
 }
-

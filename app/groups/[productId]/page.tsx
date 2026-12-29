@@ -1,22 +1,47 @@
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getProduct, publicClient } from "@/lib/public-catalogue";
+import { productImage } from "@/lib/product-image";
+import { createClient, getBuyerId } from "@/lib/supabase/server";
 import Header from "@/components/header";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { MessageBoard } from "@/components/message-board";
 import { GroupDetail } from "@/lib/groups";
 import { GroupPageClient } from "./client";
 import { ProductImageSlider } from "@/components/product-image-slider";
-import {
-  Users,
-  Tag,
-  Shield,
-  Lock,
-  BadgeCheck,
-  Target,
-} from "lucide-react";
+import { Users, Tag, Shield, Lock, BadgeCheck, Target } from "lucide-react";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ productId: string }>;
+}) {
+  const product = await getProduct((await params).productId);
+  if (!product) notFound();
+  const title = `${product.name} buying group | HiveBuying`;
+  const description =
+    product.description?.slice(0, 160) ||
+    `Join other buyers interested in ${product.name} and choose your purchase timeline.`;
+  const url = `/groups/${product.id}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      images: [
+        product.image_url
+          ? productImage(product.image_url)
+          : "/hero-landscape.webp",
+      ],
+    },
+  };
+}
 
 export default async function GroupPage({
-  params, searchParams,
+  params,
+  searchParams,
 }: {
   params: Promise<{ productId: string }>;
   searchParams: Promise<{ join?: string }>;
@@ -31,34 +56,35 @@ export default async function GroupPage({
     memberCountResult,
     authResult,
     imagesResult,
+    memberData,
   ] = await Promise.all([
-    // Fetch product with category
-    supabase
-      .from("products")
-      .select("id, name, brand, description, image_url, discount_label, target_group_size, categories(id, name, slug)")
-      .eq("id", productId)
-      .single(),
-    // Get member count
+    getProduct(productId),
     supabase.rpc("hive_product_counts", { product_ids: [productId] }),
-    // Check if current user is logged in
-    supabase.auth.getUser(),
-    // Fetch product images
-    supabase
+    getBuyerId(),
+    publicClient()
       .from("product_images")
       .select("id, image_url, display_order")
       .eq("product_id", productId)
       .order("display_order"),
+    getBuyerId().then(async (userId) => {
+      if (!userId) return null;
+      const [detail, chat] = await Promise.all([
+        supabase.rpc("hive_group_detail", { pid: productId }),
+        supabase.rpc("hive_chat_page", { pid: productId }),
+      ]);
+      if (detail.error) throw detail.error;
+      return { group: detail.data as GroupDetail | null, chat: chat.data };
+    }),
   ]);
 
-  const product = productResult.data;
+  const product = productResult;
   if (!product) notFound();
 
   const memberCount = Number(memberCountResult.data?.[0]?.member_count || 0);
-  const user = authResult.data?.user;
+  const user = authResult;
   const productImages = imagesResult.data || [];
 
-  const { data: detail } = user ? await supabase.rpc('hive_group_detail', { pid: productId }) : { data: null };
-  const group = detail as GroupDetail | null;
+  const group = memberData?.group || null;
   const isMember = !!group;
 
   const cat = product.categories as any;
@@ -66,13 +92,11 @@ export default async function GroupPage({
   return (
     <main className="min-h-screen bg-background pb-20 sm:pb-0">
       <Header />
-      <div className="mx-auto max-w-3xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16">
+      <div className="mx-auto max-w-3xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
         <Breadcrumb
           items={[
             { label: "Explore", href: "/explore" },
-            ...(cat
-              ? [{ label: cat.name, href: `/explore/${cat.slug}` }]
-              : []),
+            ...(cat ? [{ label: cat.name, href: `/explore/${cat.slug}` }] : []),
             { label: product.name },
           ]}
         />
@@ -80,7 +104,7 @@ export default async function GroupPage({
         {/* Product header card */}
         <div className="mt-4 flex flex-col gap-4 rounded-2xl border-2 border-border bg-card p-5 sm:flex-row sm:p-6">
           {/* Image Slider */}
-          <div className="h-56 sm:h-auto sm:w-56 sm:min-h-[200px]">
+          <div className="h-56 sm:h-auto sm:min-h-[200px] sm:w-56">
             <ProductImageSlider
               images={productImages}
               productName={product.name}
@@ -91,7 +115,9 @@ export default async function GroupPage({
           {/* Info */}
           <div className="flex flex-1 flex-col justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-foreground">{product.name}</h1>
+              <h1 className="text-2xl font-bold text-foreground">
+                {product.name}
+              </h1>
               {product.brand && (
                 <p className="text-sm text-foreground/50">{product.brand}</p>
               )}
@@ -160,11 +186,20 @@ export default async function GroupPage({
         <div className="mt-6">
           <h2 className="mb-3 text-lg font-bold text-foreground">Discussion</h2>
           <MessageBoard
+            key={group?.id || "guest"}
             productId={productId}
-            currentUserId={user?.id || null}
+            initialPage={
+              group && group.id === memberData?.chat?.groupId
+                ? memberData?.chat
+                : null
+            }
+            currentUserId={user}
             isMember={isMember}
             groupId={group?.id}
-            canPost={!!group && ["open", "target_reached", "coordinating"].includes(group.status)}
+            canPost={
+              !!group &&
+              ["open", "target_reached", "coordinating"].includes(group.status)
+            }
           />
         </div>
       </div>

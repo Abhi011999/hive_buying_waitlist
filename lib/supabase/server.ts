@@ -42,3 +42,10 @@ export const getSessionUser = cache(async (): Promise<User | null> => {
   const { data: { user } } = await supabase.auth.getUser();
   return user ?? null;
 });
+
+// Verify buyer JWTs with the cached signing key. Admin checks still use a fresh user.
+export const getBuyerId = cache(async () => {
+  const client = await createClient();
+  const { data } = await client.auth.getClaims();
+  return data?.claims.sub ?? null;
+});

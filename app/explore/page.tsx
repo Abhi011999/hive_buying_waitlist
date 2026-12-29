@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { publicClient } from "@/lib/public-catalogue";
 import { ProductDiscovery } from "@/components/product-discovery";
 import Header from "@/components/header";
 import { Car, Bike, Smartphone, Home as HomeIcon } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/explore" },
   title: "Community Buying Platform | Group Buying Company in India",
   description:
     "Buy products with others and pay less. We are a group buying company in India making community buying simple, fun, and affordable.",
@@ -21,25 +22,58 @@ const iconMap: Record<string, React.ElementType> = {
 };
 
 export default async function ExplorePage() {
-  const supabase = await createClient();
-  const [{ data: categories }, { data: products }] = await Promise.all([
+  const supabase = publicClient();
+  const [
+    { data: categories, error: categoryError },
+    { data: products, error: productError },
+  ] = await Promise.all([
     supabase.from("categories").select("*").order("display_order"),
-    supabase.from("products").select("id,name,slug,brand,image_url,description,target_group_size,discount_label").order("name"),
+    supabase
+      .from("products")
+      .select(
+        "id,name,slug,brand,image_url,description,target_group_size,discount_label",
+      )
+      .order("name"),
   ]);
-  const ids = (products || []).map(p => p.id);
+  if (categoryError || productError)
+    throw new Error("Unable to load catalogue");
+  const ids = (products || []).map((p) => p.id);
   const counts: Record<string, number> = {};
   const closest: Record<string, number> = {};
-  const images: Record<string, {id:string;image_url:string;display_order:number}[]> = {};
+  const images: Record<
+    string,
+    { id: string; image_url: string; display_order: number }[]
+  > = {};
   if (ids.length) {
-    const [countResult, imageResult] = await Promise.all([supabase.rpc('hive_product_counts', {product_ids:ids}), supabase.from('product_images').select('id,product_id,image_url,display_order').in('product_id',ids).order('display_order')]);
-    countResult.data?.forEach((row: {product_id:string;member_count:number;closest_count:number}) => {counts[row.product_id]=Number(row.member_count); closest[row.product_id]=Number(row.closest_count);});
-    imageResult.data?.forEach(row => {(images[row.product_id] ||= []).push(row);});
+    const [countResult, imageResult] = await Promise.all([
+      supabase.rpc("hive_product_counts", { product_ids: ids }),
+      supabase
+        .from("product_images")
+        .select("id,product_id,image_url,display_order")
+        .in("product_id", ids)
+        .order("display_order"),
+    ]);
+    if (countResult.error || imageResult.error)
+      throw new Error("Unable to load products");
+    countResult.data?.forEach(
+      (row: {
+        product_id: string;
+        member_count: number;
+        closest_count: number;
+      }) => {
+        counts[row.product_id] = Number(row.member_count);
+        closest[row.product_id] = Number(row.closest_count);
+      },
+    );
+    imageResult.data?.forEach((row) => {
+      (images[row.product_id] ||= []).push(row);
+    });
   }
 
   return (
     <main className="min-h-screen bg-background pb-20 sm:pb-0">
       <Header />
-      <div className="mx-auto max-w-5xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16">
+      <div className="mx-auto max-w-5xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
             Explore Categories
@@ -52,13 +86,12 @@ export default async function ExplorePage() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-4">
           {categories?.map((cat) => {
             const Icon = iconMap[cat.icon || ""] || HomeIcon;
-            
+
             return (
               <Link
                 key={cat.id}
                 href={`/explore/${cat.slug}`}
-                className="group flex flex-col items-center gap-3 rounded-2xl border-2 border-border bg-card p-6 transition hover:border-accent hover:shadow-lg"
-              >
+                className="group flex flex-col items-center gap-3 rounded-2xl border-2 border-border bg-card p-6 transition hover:border-accent hover:shadow-lg">
                 {cat.image_url ? (
                   <div className="relative h-24 w-full overflow-hidden rounded-xl bg-accent/10">
                     <img
@@ -79,8 +112,13 @@ export default async function ExplorePage() {
             );
           })}
         </div>
-        <h2 className="mt-10 mb-4 text-2xl font-semibold">All products</h2>
-        <ProductDiscovery products={products || []} counts={counts} closest={closest} images={images} />
+        <h2 className="mb-4 mt-10 text-2xl font-semibold">All products</h2>
+        <ProductDiscovery
+          products={products || []}
+          counts={counts}
+          closest={closest}
+          images={images}
+        />
       </div>
     </main>
   );

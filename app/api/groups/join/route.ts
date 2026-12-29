@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient, getSessionUser } from "@/lib/supabase/server";
+import { createClient, getBuyerId } from "@/lib/supabase/server";
 export async function POST(request: NextRequest) {
-  if (!(await getSessionUser()))
+  if (!(await getBuyerId()))
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { productId, buyingTimeline, city, country } = await request
     .json()
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({ success: true, groupId: data });
 }
 export async function DELETE(request: NextRequest) {
-  if (!(await getSessionUser()))
+  if (!(await getBuyerId()))
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { productId } = await request.json().catch(() => ({}));
   if (typeof productId !== "string")

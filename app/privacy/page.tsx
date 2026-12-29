@@ -81,6 +81,7 @@ export default function PrivacyPage() {
                 <h3 className="text-lg sm:text-xl font-semibold mt-6 mb-3 text-foreground">C. Automatically Collected Data</h3>
                 <ul className="list-disc pl-6 space-y-2">
                   <li>IP address, browser type, operating system, device ID, and app version.</li>
+                  <li>We use Vercel to estimate city, region and country from your IP address. We keep your signup country with your account. We keep the latest approximate sign-in location with your account. We use Upstash to retain the latest signed-in IP for up to seven days. Admins see the approximate location.</li>
                   <li>Pages visited, clicks, time spent, and group participation patterns.</li>
                   <li>Cookies, analytics identifiers, and referral source data.</li>
                 </ul>

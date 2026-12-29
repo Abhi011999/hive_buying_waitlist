@@ -1,11 +1,17 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { getCategory, publicClient } from "@/lib/public-catalogue";
 import Header from "@/components/header";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { ProductDiscovery } from "@/components/product-discovery";
 import { HOME_APPLIANCES_SUBCATEGORIES } from "@/lib/constants";
-import { Tv, Wind, Refrigerator, WashingMachine, Home as HomeIcon } from "lucide-react";
+import {
+  Tv,
+  Wind,
+  Refrigerator,
+  WashingMachine,
+  Home as HomeIcon,
+} from "lucide-react";
 
 export const revalidate = 60; // Cache for 60 seconds
 
@@ -22,6 +28,20 @@ const subCategoryIconMap: Record<string, React.ElementType> = {
   "Washing Machine": WashingMachine,
 };
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ category: string }>;
+}) {
+  const cat = await getCategory((await params).category);
+  if (!cat) notFound();
+  return {
+    title: `${cat.name} buying groups | HiveBuying`,
+    description: `Explore ${cat.name} and team up with buyers near you. Compare group sizes and choose your purchase timeline.`,
+    alternates: { canonical: `/explore/${cat.slug}` },
+  };
+}
+
 export default async function CategoryPage({
   params,
   searchParams,
@@ -31,19 +51,15 @@ export default async function CategoryPage({
 }) {
   const { category } = await params;
   const { subcategory } = await searchParams;
-  const supabase = await createClient();
+  const supabase = publicClient();
 
-  // Fetch category
-  const { data: cat } = await supabase
-    .from("categories")
-    .select("id, name, slug")
-    .eq("slug", category)
-    .single();
-
+  const cat = await getCategory(category);
   if (!cat) notFound();
 
   // Check if this is home appliances category
-  const isHomeAppliances = cat.slug === "home-appliances" || cat.name.toLowerCase().includes("home appliances");
+  const isHomeAppliances =
+    cat.slug === "home-appliances" ||
+    cat.name.toLowerCase().includes("home appliances");
 
   // If subcategory filter is present, get the subcategory id
   let subcategoryId: string | null = null;
@@ -60,13 +76,15 @@ export default async function CategoryPage({
   // Fetch products with only needed columns, filtered by subcategory if present
   let productsQuery = supabase
     .from("products")
-    .select("id, name, slug, brand, image_url, description, target_group_size, discount_label")
+    .select(
+      "id, name, slug, brand, image_url, description, target_group_size, discount_label",
+    )
     .eq("category_id", cat.id);
-  
+
   if (subcategoryId) {
     productsQuery = productsQuery.eq("subcategory_id", subcategoryId);
   }
-  
+
   const { data: products } = await productsQuery.order("name");
 
   // Get member counts and product images
@@ -74,10 +92,10 @@ export default async function CategoryPage({
   const countMap: Record<string, number> = {};
   const closest: Record<string, number> = {};
   const imagesMap: Record<string, ProductImage[]> = {};
-  
+
   if (productIds.length > 0) {
     const [memberCountsResult, imagesResult] = await Promise.all([
-      supabase.rpc('hive_product_counts', {
+      supabase.rpc("hive_product_counts", {
         product_ids: productIds,
       }),
       supabase
@@ -107,12 +125,9 @@ export default async function CategoryPage({
   return (
     <main className="min-h-screen bg-background pb-20 sm:pb-0">
       <Header />
-      <div className="mx-auto max-w-5xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16">
+      <div className="mx-auto max-w-5xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
         <Breadcrumb
-          items={[
-            { label: "Explore", href: "/explore" },
-            { label: cat.name },
-          ]}
+          items={[{ label: "Explore", href: "/explore" }, { label: cat.name }]}
         />
 
         <div className="mb-8 mt-4">
@@ -138,14 +153,19 @@ export default async function CategoryPage({
                   !subcategory
                     ? "border-primary bg-primary/10"
                     : "border-border bg-card hover:border-primary/50"
-                }`}
-              >
-                <div className={`flex h-12 w-12 items-center justify-center rounded-lg transition ${
-                  !subcategory ? "bg-primary/20" : "bg-accent/20 group-hover:bg-accent/30"
                 }`}>
-                  <HomeIcon className={`h-6 w-6 ${!subcategory ? "text-primary" : "text-foreground/60"}`} />
+                <div
+                  className={`flex h-12 w-12 items-center justify-center rounded-lg transition ${
+                    !subcategory
+                      ? "bg-primary/20"
+                      : "bg-accent/20 group-hover:bg-accent/30"
+                  }`}>
+                  <HomeIcon
+                    className={`h-6 w-6 ${!subcategory ? "text-primary" : "text-foreground/60"}`}
+                  />
                 </div>
-                <span className={`text-sm font-semibold ${!subcategory ? "text-primary" : "text-foreground/80"}`}>
+                <span
+                  className={`text-sm font-semibold ${!subcategory ? "text-primary" : "text-foreground/80"}`}>
                   All
                 </span>
               </Link>
@@ -161,14 +181,19 @@ export default async function CategoryPage({
                       isActive
                         ? "border-primary bg-primary/10"
                         : "border-border bg-card hover:border-primary/50"
-                    }`}
-                  >
-                    <div className={`flex h-12 w-12 items-center justify-center rounded-lg transition ${
-                      isActive ? "bg-primary/20" : "bg-accent/20 group-hover:bg-accent/30"
                     }`}>
-                      <SubIcon className={`h-6 w-6 ${isActive ? "text-primary" : "text-foreground/60"}`} />
+                    <div
+                      className={`flex h-12 w-12 items-center justify-center rounded-lg transition ${
+                        isActive
+                          ? "bg-primary/20"
+                          : "bg-accent/20 group-hover:bg-accent/30"
+                      }`}>
+                      <SubIcon
+                        className={`h-6 w-6 ${isActive ? "text-primary" : "text-foreground/60"}`}
+                      />
                     </div>
-                    <span className={`text-sm font-semibold ${isActive ? "text-primary" : "text-foreground/80"}`}>
+                    <span
+                      className={`text-sm font-semibold ${isActive ? "text-primary" : "text-foreground/80"}`}>
                       {subCat}
                     </span>
                   </Link>
@@ -178,7 +203,12 @@ export default async function CategoryPage({
           </div>
         )}
 
-        <ProductDiscovery products={products || []} counts={countMap} closest={closest} images={imagesMap} />
+        <ProductDiscovery
+          products={products || []}
+          counts={countMap}
+          closest={closest}
+          images={imagesMap}
+        />
       </div>
     </main>
   );

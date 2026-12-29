@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -10,7 +10,6 @@ import {
   MessageSquare,
   Users,
   Layers3,
-  Trash2,
   RefreshCw,
   Inbox,
   ChevronRight,
@@ -22,17 +21,9 @@ import {
   GroupStatus,
   Timeline,
 } from "@/lib/groups";
-import { toast } from "sonner";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { GroupPanel } from "./group-panel";
 import { AdminCatalogue } from "./catalogue";
-type Group = {
+export type Group = {
   id: string;
   product: string;
   category: string;
@@ -73,13 +64,6 @@ type Snapshot = {
     created_at: string;
   }[];
 };
-type Chat = {
-  id: string;
-  author: string;
-  content: string;
-  created_at: string;
-  removed_at: string | null;
-};
 const number = (v: number | undefined) =>
   v == null ? "—" : new Intl.NumberFormat("en-IN").format(v);
 const date = (v: string | null) =>
@@ -87,11 +71,12 @@ const date = (v: string | null) =>
     ? new Date(v).toLocaleString("en-IN", {
         dateStyle: "medium",
         timeStyle: "short",
+        timeZone: "Asia/Kolkata",
       })
     : "—";
 const field =
   "rounded-lg border border-white/10 bg-[#1a2226] px-3 py-2 text-sm text-white/80 outline-none focus:border-amber-300/60";
-const panel = "rounded-2xl border border-white/10 bg-[#222b30]";
+const panel = "rounded-2xl border border-white/10 bg-[#1e292e] shadow-sm";
 export default function AdminDashboard({
   initial,
   initialError,
@@ -103,6 +88,7 @@ export default function AdminDashboard({
 }) {
   const [data, setData] = useState(initial);
   const [error, setError] = useState(initialError);
+  const [point, setPoint] = useState("");
   const [days, setDays] = useState(30);
   const [tab, setTab] = useState("Overview");
   const [query, setQuery] = useState("");
@@ -111,38 +97,66 @@ export default function AdminDashboard({
   const [category, setCategory] = useState("");
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<Group | null>(null);
-  const [members, setMembers] = useState<
-    {
-      user_id: string;
-      name: string;
-      joined_at: string;
-      buying_timeline: Timeline;
-      city: string;
-      country: string;
-    }[]
-  >([]);
-  const [chat, setChat] = useState<Chat[]>([]);
-  const [chatLoading, setChatLoading] = useState(false);
-  const [chatError, setChatError] = useState(false);
-  const [hasMore, setHasMore] = useState(false);
+  const loadedDays = useRef(initial ? 30 : null);
+  const generation = useRef(0);
+  const [locations, setLocations] = useState<
+    Record<
+      string,
+      {
+        city: string | null;
+        region: string | null;
+        country: string;
+        seen: string;
+      }
+    >
+  >({});
+  const [locationsFailed, setLocationsFailed] = useState(false);
+  useEffect(() => {
+    if (tab !== "Users" || !data?.recent_users.length) return;
+    const controller = new AbortController();
+    const params = new URLSearchParams({ locations: "1" });
+    for (const user of data.recent_users) params.append("id", user.id);
+    fetch(`/api/admin?${params}`, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error();
+        return res.json();
+      })
+      .then((rows) => {
+        if (!controller.signal.aborted) {
+          setLocations(rows);
+          setLocationsFailed(false);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLocationsFailed(true);
+      });
+    return () => controller.abort();
+  }, [tab, data]);
   const load = useCallback(async () => {
+    const version = ++generation.current;
     setLoading(true);
     try {
       const res = await fetch(`/api/admin?days=${days}`);
       if (!res.ok) throw new Error();
-      setData(await res.json());
+      const result = await res.json();
+      if (version !== generation.current) return;
+      loadedDays.current = days;
+      setData(result);
       setError(null);
     } catch {
-      setError("Dashboard data could not be loaded.");
+      if (version === generation.current)
+        setError("Dashboard data could not be loaded.");
     } finally {
-      setLoading(false);
+      if (version === generation.current) setLoading(false);
     }
   }, [days]);
   useEffect(() => {
-    void load();
-    const timer = setInterval(load, 30000);
+    if (loadedDays.current !== days) void load();
+    const timer = setInterval(() => {
+      if (!document.hidden) void load();
+    }, 60000);
     return () => clearInterval(timer);
-  }, [load]);
+  }, [load, days]);
   const groups = useMemo(
     () =>
       (data?.groups || []).filter(
@@ -160,49 +174,8 @@ export default function AdminDashboard({
   const activeGroup = selected
     ? data?.groups.find((g) => g.id === selected.id) || selected
     : null;
-  async function fetchChat(g: Group, older = false) {
-    setChatLoading(true);
-    setChatError(false);
-    try {
-      const params = new URLSearchParams({ group: g.id });
-      if (older && chat.length) {
-        const last = chat[chat.length - 1];
-        params.set("before", last.created_at);
-        params.set("beforeId", last.id);
-      }
-      const res = await fetch(`/api/admin?${params}`);
-      if (!res.ok) throw new Error();
-      const rows: Chat[] = await res.json();
-      setChat((prev) => (older ? [...prev, ...rows] : rows));
-      setHasMore(rows.length === 50);
-    } catch {
-      setChatError(true);
-    } finally {
-      setChatLoading(false);
-    }
-  }
-  async function action(body: Record<string, string>) {
-    const res = await fetch("/api/admin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) {
-      toast.error("Action failed");
-      return false;
-    }
-    await load();
-    return true;
-  }
-  function openGroup(g: Group) {
-    setSelected(g);
-    setMembers([]);
-    void fetch(`/api/admin?group=${g.id}&members=1`)
-      .then((res) => (res.ok ? res.json() : []))
-      .then(setMembers)
-      .catch(() => {});
-    setChat([]);
-    void fetchChat(g);
+  function openGroup(group: Group) {
+    setSelected(group);
   }
   const navigation = [
     ["Overview", LayoutDashboard],
@@ -218,13 +191,25 @@ export default function AdminDashboard({
     ["New memberships", data?.recent_joins, ArrowUpRight],
     ["Chat messages", data?.messages, MessageSquare],
   ] as const;
-  const max = Math.max(
-    1,
-    ...(data?.daily || []).flatMap((d) => [d.users, d.joins]),
-  );
+  const series = useMemo(() => {
+    const daily = data?.daily || [];
+    const size = Math.max(1, Math.ceil(daily.length / 32));
+    return Array.from({ length: Math.ceil(daily.length / size) }, (_, i) => {
+      const interval = daily.slice(i * size, (i + 1) * size);
+      return {
+        day:
+          interval.length === 1
+            ? interval[0].day
+            : `${interval[0].day} – ${interval.at(-1)?.day}`,
+        users: interval.reduce((n, d) => n + d.users, 0),
+        joins: interval.reduce((n, d) => n + d.joins, 0),
+      };
+    });
+  }, [data]);
+  const max = Math.max(1, ...series.flatMap((d) => [d.users, d.joins]));
   return (
-    <div className="min-h-screen bg-[#1a2226] text-[#e4e9eb] md:flex">
-      <aside className="border-b border-white/10 bg-[#20292d] p-5 md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:border-b-0 md:border-r">
+    <div className="min-h-screen bg-[#141c20] text-[#f0f4f5] lg:flex">
+      <aside className="border-b border-white/10 bg-[#192328] p-5 lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r">
         <Link href="/" className="flex items-center gap-2 pb-5">
           <img
             src="/hive-buying-white-logo.svg"
@@ -235,48 +220,72 @@ export default function AdminDashboard({
             ADMIN
           </span>
         </Link>
-        <nav className="flex gap-2 overflow-auto md:flex-col">
+        <nav className="flex gap-2 overflow-auto lg:flex-col">
           {navigation.map(([name, Icon]) => (
             <button
               key={name}
               onClick={() => setTab(name)}
-              className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm ${tab === name ? "bg-amber-300/10 text-amber-300" : "text-white/65 hover:bg-white/5"}`}>
+              className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm ${tab === name ? "bg-amber-300 font-semibold text-[#172023]" : "text-white/65 hover:bg-white/5"}`}>
               <Icon size={18} />
               {name}
             </button>
           ))}
+          <a
+            href="https://vercel.com/abhis-projects-c3b78491/hive-buying-waitlist/analytics"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm text-white/65 hover:bg-white/5">
+            <ArrowUpRight size={18} />
+            Vercel Analytics
+          </a>
         </nav>
-        <div className="hidden text-xs text-white/50 md:absolute md:bottom-5 md:block">
+        <div className="hidden text-xs text-white/50 lg:absolute lg:bottom-5 lg:block">
           <p className="max-w-48 truncate">{email}</p>
           <Link className="mt-3 inline-block text-amber-300" href="/profile">
             Back to site ↗
           </Link>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-4 pb-24 pt-6 sm:px-7 lg:px-10">
+      <main className="mx-auto min-w-0 max-w-[1500px] flex-1 px-4 pb-24 pt-6 sm:px-7 lg:px-10">
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold tracking-wide text-amber-300">
-              HIVEBUYING OPERATIONS
+              HiveBuying / Admin
             </p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight">
               {tab}
             </h1>
             <p className="mt-1 text-sm text-white/55">
-              Monitor buyer demand, group activity and conversations.
+              {
+                {
+                  Overview: "Signups, group activity and purchase plans",
+                  "Buying groups":
+                    "Select a group to read chat, view members or manage its status.",
+                  Users:
+                    "Signup country and approximate location at last sign-in",
+                  Support: "Recent requests from buyers",
+                  Catalogue: "Manage products and categories",
+                }[tab]
+              }
             </p>
           </div>
           <div className="flex gap-2">
-            <select
-              aria-label="Reporting window"
-              value={days}
-              onChange={(e) => setDays(Number(e.target.value))}
-              className={field}>
-              <option value={7}>Last 7 days</option>
-              <option value={30}>Last 30 days</option>
-              <option value={90}>Last 90 days</option>
-              <option value={365}>Last year</option>
-            </select>
+            {(tab === "Overview" || tab === "Users") && (
+              <select
+                aria-label="Reporting window"
+                value={days}
+                onChange={(e) => {
+                  loadedDays.current = null;
+                  setPoint("");
+                  setDays(Number(e.target.value));
+                }}
+                className={field}>
+                <option value={7}>Last 7 days</option>
+                <option value={30}>Last 30 days</option>
+                <option value={90}>Last 90 days</option>
+                <option value={365}>Last year</option>
+              </select>
+            )}
             <button onClick={load} aria-label="Refresh data" className={field}>
               <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
             </button>
@@ -291,12 +300,14 @@ export default function AdminDashboard({
           <>
             <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
               {metrics.map(([label, value, Icon]) => (
-                <div key={label} className={`${panel} p-4`}>
+                <div
+                  key={label}
+                  className={`${panel} p-4 first:col-span-2 first:border-amber-200/25 first:bg-gradient-to-br first:from-[#49402a] first:to-[#262e2d] xl:first:col-span-1`}>
                   <div className="flex items-center justify-between gap-1 text-xs text-white/55">
                     {label}
                     <Icon size={17} className="text-amber-300" />
                   </div>
-                  <p className="mt-4 text-3xl font-semibold tabular-nums">
+                  <p className="mt-4 text-4xl font-semibold tabular-nums">
                     {number(value)}
                   </p>
                 </div>
@@ -305,35 +316,47 @@ export default function AdminDashboard({
             <div className="mt-5 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
               <section className={`${panel} p-5`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-semibold">Daily signups & group joins</h2>
+                  <h2 className="font-semibold">Signups & group joins</h2>
                   <div className="flex gap-3 text-xs text-white/60">
                     <span className="flex items-center gap-1">
                       <i className="h-2 w-2 rounded bg-amber-300" />
                       Signups
                     </span>
                     <span className="flex items-center gap-1">
-                      <i className="h-2 w-2 rounded bg-slate-400" />
+                      <i className="h-2 w-2 rounded bg-teal-300/70" />
                       Joins
                     </span>
                   </div>
                 </div>
-                <div className="relative mt-5 flex h-44 items-end gap-1 border-b border-white/10">
-                  {(data?.daily || []).map((d) => (
-                    <div
+                <div className="relative mt-5 flex h-44 items-end gap-[min(0.3vw,3px)] border-b border-white/10 bg-[repeating-linear-gradient(to_top,transparent_0,transparent_43px,rgba(255,255,255,0.06)_43px,rgba(255,255,255,0.06)_44px)]">
+                  {series.map((d) => (
+                    <button
                       key={d.day}
-                      title={`${d.day}: ${d.users} signups, ${d.joins} joins`}
-                      className="flex h-full min-w-0 flex-1 items-end gap-px">
+                      aria-label={`${d.day} · ${d.users} signups · ${d.joins} joins`}
+                      onFocus={() => setPoint(d.day)}
+                      onClick={() => setPoint(d.day)}
+                      onMouseEnter={() => setPoint(d.day)}
+                      className="flex h-full min-w-0 flex-1 items-end gap-px hover:bg-white/10 focus:bg-white/10">
                       <div
                         className="flex-1 rounded-t bg-amber-300"
                         style={{ height: `${(d.users / max) * 100}%` }}
                       />
                       <div
-                        className="flex-1 rounded-t bg-slate-400"
+                        className="flex-1 rounded-t bg-teal-300/70"
                         style={{ height: `${(d.joins / max) * 100}%` }}
                       />
-                    </div>
+                    </button>
                   ))}
                 </div>
+                {series
+                  .filter((d) => d.day === point)
+                  .map((d) => (
+                    <p
+                      key={d.day}
+                      className="mt-2 text-center text-xs text-white/80">
+                      {d.day} · {d.users} signups · {d.joins} joins
+                    </p>
+                  ))}
                 <div className="mt-2 flex justify-between text-xs text-white/40">
                   <span>{data?.daily[0]?.day}</span>
                   <span>{data?.daily.at(-1)?.day}</span>
@@ -345,7 +368,7 @@ export default function AdminDashboard({
                   Signup countries
                 </h2>
                 <p className="mt-1 text-xs text-white/50">
-                  Country is recorded during signup where available.
+                  Estimated from the signup IP when available.
                 </p>
                 <div className="mt-4 space-y-3">
                   {(data?.countries || []).map((c) => (
@@ -407,7 +430,7 @@ export default function AdminDashboard({
                     : "All buying groups"}
                 </h2>
                 <p className="mt-1 text-xs text-white/50">
-                  Ordered by most recent membership
+                  Most recent joins first · Times in IST
                 </p>
               </div>
               {tab === "Overview" ? (
@@ -462,7 +485,42 @@ export default function AdminDashboard({
                 </div>
               )}
             </div>
-            <div className="overflow-x-auto">
+            <div className="divide-y divide-white/10 border-t border-white/10 lg:hidden">
+              {(tab === "Overview"
+                ? (data?.groups || []).slice(0, 8)
+                : groups
+              ).map((g) => (
+                <button
+                  key={g.id}
+                  onClick={() => openGroup(g)}
+                  className="block w-full p-4 text-left transition-colors active:bg-white/10">
+                  <span className="flex items-center justify-between gap-4 font-semibold">
+                    <span>{g.product}</span>
+                    <span className="flex items-center gap-1.5 text-sm text-amber-300">
+                      <MessageSquare size={15} />
+                      {g.messages}
+                      <ChevronRight size={14} />
+                    </span>
+                  </span>
+                  <span className="mt-1 block text-xs text-white/60">
+                    {TIMELINES[g.timeline]} · {g.city || "Any city"} ·{" "}
+                    {g.member_count}/{g.target_size} buyers
+                  </span>
+                  <span className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-white/60">
+                    <span className="text-teal-200">
+                      {GROUP_STATUSES[g.status]}
+                    </span>
+                    {date(g.last_join)}
+                  </span>
+                </button>
+              ))}
+            </div>
+            {tab === "Buying groups" && !groups.length && (
+              <p className="p-4 text-center text-white/60 lg:hidden">
+                No matching buying groups.
+              </p>
+            )}
+            <div className="hidden overflow-x-auto lg:block">
               <table className="w-full min-w-[850px] text-left text-sm">
                 <thead className="border-y border-white/10 text-xs text-white/50">
                   <tr>
@@ -529,7 +587,8 @@ export default function AdminDashboard({
                         </div>
                       </td>
                       <td className="px-4 py-4">
-                        <span className="whitespace-nowrap rounded-full bg-amber-300/10 px-2 py-1 text-xs text-amber-200">
+                        <span
+                          className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs ${g.status === "open" ? "bg-teal-300/10 text-teal-200" : g.status === "cancelled" ? "bg-rose-300/10 text-rose-200" : g.status === "completed" || g.status === "expired" ? "bg-white/5 text-white/60" : "bg-amber-300/10 text-amber-200"}`}>
                           {GROUP_STATUSES[g.status]}
                         </span>
                       </td>
@@ -540,7 +599,8 @@ export default function AdminDashboard({
                             e.stopPropagation();
                             openGroup(g);
                           }}
-                          className="flex items-center gap-2 text-amber-300">
+                          aria-label={`View chat for ${g.product}`}
+                          className="flex items-center gap-2 rounded-lg bg-amber-300/10 px-2 py-2 text-amber-300 transition hover:bg-amber-300/20">
                           <MessageSquare size={15} />
                           {g.messages}
                           <ChevronRight size={14} />
@@ -550,7 +610,7 @@ export default function AdminDashboard({
                   ))}
                 </tbody>
               </table>
-              {!groups.length && (
+              {!(tab === "Overview" ? data?.groups.length : groups.length) && (
                 <p className="p-8 text-center text-sm text-white/50">
                   No matching buying groups.
                 </p>
@@ -564,14 +624,20 @@ export default function AdminDashboard({
             <div className="p-5">
               <h2 className="font-semibold">Recent accounts</h2>
               <p className="mt-1 text-xs text-white/50">
-                Latest 50 accounts in the reporting window
+                Latest 50 signups in this period · Approximate IP location ·
+                Times in IST
               </p>
             </div>
             <div className="overflow-auto">
               <table className="w-full min-w-[560px] text-left text-sm">
                 <thead className="border-y border-white/10 text-white/50">
                   <tr>
-                    {["Account", "Country", "Joined"].map((h) => (
+                    {[
+                      "Account",
+                      "Signup country",
+                      "Latest location",
+                      "Joined",
+                    ].map((h) => (
                       <th key={h} className="p-4 font-medium">
                         {h}
                       </th>
@@ -583,6 +649,28 @@ export default function AdminDashboard({
                     <tr key={u.id} className="border-b border-white/5">
                       <td className="p-4">{u.email || u.phone || "User"}</td>
                       <td className="p-4">{countryName(u.country)}</td>
+                      <td className="p-4">
+                        {locationsFailed ? (
+                          "Unavailable"
+                        ) : locations[u.id] ? (
+                          <>
+                            <span>
+                              {[
+                                locations[u.id].city,
+                                locations[u.id].region,
+                                countryName(locations[u.id].country),
+                              ]
+                                .filter(Boolean)
+                                .join(", ")}
+                            </span>
+                            <span className="mt-1 block text-xs text-white/50">
+                              {date(locations[u.id].seen)}
+                            </span>
+                          </>
+                        ) : (
+                          "Unknown"
+                        )}
+                      </td>
                       <td className="p-4">{date(u.created_at)}</td>
                     </tr>
                   ))}
@@ -619,135 +707,14 @@ export default function AdminDashboard({
             )}
           </section>
         )}
-        <Dialog
-          open={!!activeGroup}
-          onOpenChange={(open) => {
-            if (!open) setSelected(null);
-          }}>
-          <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>{activeGroup?.product}</DialogTitle>
-              <DialogDescription>
-                {activeGroup &&
-                  `${TIMELINES[activeGroup.timeline]} · ${activeGroup.city || "Any city"} · ${activeGroup.member_count} members · ${GROUP_STATUSES[activeGroup.status]}`}
-              </DialogDescription>
-            </DialogHeader>
-            {activeGroup && (
-              <>
-                <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span>Lifecycle</span>
-                  {["open", "coordinating", "completed", "cancelled"].map(
-                    (s) => (
-                      <Button
-                        key={s}
-                        variant={
-                          activeGroup.status === s ? "default" : "outline"
-                        }
-                        size="sm"
-                        onClick={() => {
-                          if (
-                            s === "cancelled" &&
-                            !confirm("Cancel this group?")
-                          )
-                            return;
-                          void action({
-                            action: "status",
-                            id: activeGroup.id,
-                            status: s,
-                          });
-                        }}>
-                        {GROUP_STATUSES[s as GroupStatus]}
-                      </Button>
-                    ),
-                  )}
-                </div>
-                <p className="text-xs text-foreground/60">
-                  Target date: {date(activeGroup.closes_at)} · Latest join:{" "}
-                  {date(activeGroup.last_join)}
-                </p>
-                <details className="rounded-xl border p-3">
-                  <summary className="cursor-pointer text-sm font-semibold">
-                    Current members ({activeGroup.member_count})
-                  </summary>
-                  <div className="mt-3 max-h-60 space-y-2 overflow-auto">
-                    {members.map((m) => (
-                      <div
-                        key={m.user_id}
-                        className="rounded-lg bg-muted p-2 text-sm">
-                        <p className="font-medium">{m.name}</p>
-                        <p className="text-xs text-foreground/60">
-                          {TIMELINES[m.buying_timeline]} ·{" "}
-                          {m.city || "Any city"} · {countryName(m.country)} ·{" "}
-                          {date(m.joined_at)}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </details>
-                <h3 className="font-semibold">Group conversation</h3>
-                {chatError && (
-                  <p className="text-sm text-red-300">
-                    Unable to load conversation.
-                  </p>
-                )}
-                <div className="space-y-2">
-                  {chat.map((m) => (
-                    <div key={m.id} className="rounded-lg border p-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="text-sm font-semibold">{m.author}</p>
-                          <p className="text-xs text-foreground/50">
-                            {date(m.created_at)}
-                          </p>
-                        </div>
-                        {m.removed_at ? (
-                          <span className="text-xs text-red-300">Removed</span>
-                        ) : (
-                          <button
-                            title="Remove message"
-                            className="text-red-300"
-                            onClick={async () => {
-                              if (
-                                confirm(
-                                  "Remove this message from the group?",
-                                ) &&
-                                (await action({
-                                  action: "removeMessage",
-                                  id: m.id,
-                                }))
-                              ) {
-                                toast.success("Message removed");
-                                await fetchChat(activeGroup);
-                              }
-                            }}>
-                            <Trash2 size={17} />
-                          </button>
-                        )}
-                      </div>
-                      <p className="mt-2 break-words text-sm">{m.content}</p>
-                    </div>
-                  ))}
-                </div>
-                {chatLoading && (
-                  <p className="text-sm text-foreground/60">
-                    Loading conversation…
-                  </p>
-                )}
-                {!chat.length && !chatLoading && !chatError && (
-                  <p className="text-sm text-foreground/60">No messages yet.</p>
-                )}
-                {hasMore && (
-                  <Button
-                    variant="outline"
-                    disabled={chatLoading}
-                    onClick={() => fetchChat(activeGroup, true)}>
-                    Load older messages
-                  </Button>
-                )}
-              </>
-            )}
-          </DialogContent>
-        </Dialog>
+        {activeGroup && (
+          <GroupPanel
+            key={activeGroup.id}
+            group={activeGroup}
+            close={() => setSelected(null)}
+            refresh={load}
+          />
+        )}
       </main>
     </div>
   );
