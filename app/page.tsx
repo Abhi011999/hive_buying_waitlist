@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { publicClient } from "@/lib/public-catalogue";
 import HomePage from "@/components/home-page";
 
-export const revalidate = 60;
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
   title: "Best Group Buying Company in India | Smart Community Buying",
@@ -17,10 +15,7 @@ export const metadata: Metadata = {
   ],
 };
 
-export default async function Page() {
-  const supabase = publicClient();
-  const { data, error } = await supabase.rpc("hive_public_stats");
-  if (error) throw error;
+export default function Page() {
   const organization = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -34,7 +29,7 @@ export default async function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }}
       />
-      <HomePage stats={data || null} />
+      <HomePage />
     </>
   );
 }

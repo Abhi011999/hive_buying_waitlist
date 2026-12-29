@@ -17,7 +17,11 @@ const products = [
     fillContainer: true,
     scale: "",
     hoverScale: "",
+    brandCount: "12+",
+    activeGroups: 17,
+    categories: ["Samsung", "OnePlus", "Apple", "+4"],
     groupName: "Techies",
+    boughtTogether: 170,
     description: "Pick what you love from top brands",
   },
   {
@@ -29,7 +33,11 @@ const products = [
     fillContainer: true,
     scale: "",
     hoverScale: "",
+    brandCount: "20+",
+    activeGroups: 32,
+    categories: ["Apple", "Marshall", "Sony", "+18"],
     groupName: "Early Adopters",
+    boughtTogether: 203,
     description: "Pick your product from top brands",
   },
   {
@@ -41,7 +49,11 @@ const products = [
     fillContainer: true,
     scale: "",
     hoverScale: "",
+    brandCount: "15+",
+    activeGroups: 18,
+    categories: ["Samsung", "Sony", "Voltas", "+8"],
     groupName: "Home Makers",
+    boughtTogether: 134,
     description: "Pick your product from top brands",
   },
   {
@@ -53,7 +65,11 @@ const products = [
     fillContainer: true,
     scale: "",
     hoverScale: "",
+    brandCount: "16+",
+    activeGroups: 12,
+    categories: ["Royal Enfield", "Triumph", "TVS", "+3"],
     groupName: "Riders",
+    boughtTogether: 89,
     description: "Pick your product from top brands",
   },
   {
@@ -65,13 +81,16 @@ const products = [
     fillContainer: true,
     scale: "",
     hoverScale: "",
+    brandCount: "23+",
+    activeGroups: 7,
+    categories: ["Maruti", "Mahindra", "Tata", "+2"],
     groupName: "Auto Enthusiasts",
+    boughtTogether: 67,
     description: "Pick your product from top brands",
   },
 ];
 
-export function PopularProducts({ stats }: { stats: { slug: string; groups: number; members: number }[] }) {
-  const categoryStats = Object.fromEntries(stats.map(item => [item.slug, item]));
+export function PopularProducts() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: 'left' | 'right') => {
@@ -98,10 +117,10 @@ export function PopularProducts({ stats }: { stats: { slug: string; groups: numb
           className="text-center mb-12"
         >
           <h2 className="text-4xl sm:text-5xl font-semibold mb-3">
-            Explore Buying Groups
+            Most Bought Together
           </h2>
           <p className="text-muted-foreground text-base sm:text-lg">
-            Explore product categories and connect with other buyers.
+            Top products people are buying together right now.
           </p>
         </motion.div>
 
@@ -146,16 +165,27 @@ export function PopularProducts({ stats }: { stats: { slug: string; groups: numb
                       <p className="text-sm font-medium text-foreground/80">
                         {product.description}
                       </p>
+                      <p className="text-xs text-foreground/70">
+                        Choose from {product.brandCount} top brands
+                      </p>
                     </div>
 
                     {/* Active Groups */}
                     <div className="space-y-2">
                       <p className="text-sm font-semibold text-foreground">
-                        Active groups: {categoryStats[product.slug]?.groups ?? "—"}
+                        Active groups: {product.activeGroups}
                       </p>
                       <div className="flex flex-wrap gap-1.5">
+                        {product.categories.map((category, idx) => (
+                          <span
+                            key={idx}
+                            className="text-xs px-2 py-0.5 bg-accent/30 border border-border rounded"
+                          >
+                            {category}
+                          </span>
+                        ))}
                         <p className="text-xs text-foreground/70">
-                          Interested buyers: {categoryStats[product.slug]?.members ?? "—"}
+                          Bought together: {product.boughtTogether}
                         </p>
                       </div>
                     </div>
@@ -222,16 +252,27 @@ export function PopularProducts({ stats }: { stats: { slug: string; groups: numb
                         <p className="text-sm font-medium text-foreground/80">
                           {product.description}
                         </p>
+                        <p className="text-xs text-foreground/70">
+                          Choose from {product.brandCount} top brands
+                        </p>
                       </div>
 
                       {/* Active Groups */}
                       <div className="space-y-2">
                         <p className="text-sm font-semibold text-foreground">
-                          Active groups: {categoryStats[product.slug]?.groups ?? "—"}
+                          Active groups: {product.activeGroups}
                         </p>
                         <div className="flex flex-wrap gap-1.5">
+                          {product.categories.map((category, idx) => (
+                            <span
+                              key={idx}
+                              className="text-xs px-2 py-0.5 bg-card/60 border border-foreground/20 rounded"
+                            >
+                              {category}
+                            </span>
+                          ))}
                           <p className="text-xs text-foreground/70">
-                            Interested buyers: {categoryStats[product.slug]?.members ?? "—"}
+                            Bought together: {product.boughtTogether}
                           </p>
                         </div>
                       </div>
