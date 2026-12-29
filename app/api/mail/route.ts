@@ -15,10 +15,10 @@ const ratelimit = new Ratelimit({
   limiter: Ratelimit.slidingWindow(2, "1 m"),
 });
 
-export async function POST(request: NextRequest, response: NextResponse) {
+export async function POST(request: NextRequest) {
   const resend = new Resend(process.env.RESEND_API_KEY);
   
-  const ip = request.ip ?? "127.0.0.1";
+  const ip = request.headers.get("x-vercel-forwarded-for") || request.headers.get("x-forwarded-for")?.split(",")[0] || "unknown";
 
   const result = await ratelimit.limit(ip);
 

@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import Header from "@/components/header";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { MessageBoard } from "@/components/message-board";
+import { GroupDetail } from "@/lib/groups";
 import { GroupPageClient } from "./client";
 import { ProductImageSlider } from "@/components/product-image-slider";
 import {
@@ -15,11 +16,13 @@ import {
 } from "lucide-react";
 
 export default async function GroupPage({
-  params,
+  params, searchParams,
 }: {
   params: Promise<{ productId: string }>;
+  searchParams: Promise<{ join?: string }>;
 }) {
   const { productId } = await params;
+  const { join } = await searchParams;
   const supabase = await createClient();
 
   // Parallelize all data fetching to reduce waterfall
@@ -36,10 +39,7 @@ export default async function GroupPage({
       .eq("id", productId)
       .single(),
     // Get member count
-    supabase
-      .from("group_members")
-      .select("*", { count: "exact", head: true })
-      .eq("product_id", productId),
+    supabase.rpc("hive_product_counts", { product_ids: [productId] }),
     // Check if current user is logged in
     supabase.auth.getUser(),
     // Fetch product images
@@ -53,21 +53,13 @@ export default async function GroupPage({
   const product = productResult.data;
   if (!product) notFound();
 
-  const memberCount = memberCountResult.count;
+  const memberCount = Number(memberCountResult.data?.[0]?.member_count || 0);
   const user = authResult.data?.user;
   const productImages = imagesResult.data || [];
 
-  // Check membership if user is logged in
-  let isMember = false;
-  if (user) {
-    const { data: membership } = await supabase
-      .from("group_members")
-      .select("id")
-      .eq("product_id", productId)
-      .eq("user_id", user.id)
-      .maybeSingle();
-    isMember = !!membership;
-  }
+  const { data: detail } = user ? await supabase.rpc('hive_group_detail', { pid: productId }) : { data: null };
+  const group = detail as GroupDetail | null;
+  const isMember = !!group;
 
   const cat = product.categories as any;
 
@@ -125,7 +117,7 @@ export default async function GroupPage({
               </div>
               <div className="flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
                 <Users className="h-3.5 w-3.5" />
-                {memberCount || 0} joined
+                {memberCount || 0} interested
               </div>
             </div>
 
@@ -160,9 +152,8 @@ export default async function GroupPage({
         <GroupPageClient
           productId={productId}
           productName={product.name}
-          isMember={isMember}
-          isLoggedIn={!!user}
-          currentUserId={user?.id || null}
+          group={group}
+          autoJoin={join === "1" && !group}
         />
 
         {/* Discussion section */}
@@ -172,6 +163,8 @@ export default async function GroupPage({
             productId={productId}
             currentUserId={user?.id || null}
             isMember={isMember}
+            groupId={group?.id}
+            canPost={!!group && ["open", "target_reached", "coordinating"].includes(group.status)}
           />
         </div>
       </div>

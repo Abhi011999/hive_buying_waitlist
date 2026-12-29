@@ -38,13 +38,15 @@ export default function SupportPage() {
 
     setLoading(true);
 
-    // For now, we'll just show success - you can integrate with your backend later
-    // This could be connected to Notion, email, or any other service
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    toast.success("Your message has been sent! We'll get back to you soon.");
-    setSubmitted(true);
-    setLoading(false);
+    try {
+      const response = await fetch('/api/support', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ name, email, phone, message }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      toast.success("Your message has been sent!");
+      setSubmitted(true);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to send your message');
+    } finally { setLoading(false); }
   };
 
   return (

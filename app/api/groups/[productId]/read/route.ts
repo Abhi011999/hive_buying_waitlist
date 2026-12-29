@@ -1,36 +1,18 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createClient, getSessionUser } from "@/lib/supabase/server";
-
 export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ productId: string }> }
+  request: NextRequest,
+  { params }: { params: Promise<{ productId: string }> },
 ) {
-  const { productId } = await params;
-  const user = await getSessionUser();
-
-  if (!user) {
+  if (!(await getSessionUser()))
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
+  const { productId } = await params;
   const supabase = await createClient();
-
-  // Upsert the read status
-  const { error } = await supabase
-    .from("group_read_status")
-    .upsert(
-      {
-        user_id: user.id,
-        product_id: productId,
-        last_read_at: new Date().toISOString(),
-      },
-      {
-        onConflict: "user_id,product_id",
-      }
-    );
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
-
-  return NextResponse.json({ success: true });
+  const { error } = await supabase.rpc("hive_mark_read", {
+    pid: productId,
+    mark_status: request.nextUrl.searchParams.get("status") === "true",
+  });
+  return error
+    ? NextResponse.json({ error: "Unable to mark as read" }, { status: 500 })
+    : NextResponse.json({ success: true });
 }

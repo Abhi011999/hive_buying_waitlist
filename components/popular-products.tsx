@@ -17,11 +17,7 @@ const products = [
     fillContainer: true,
     scale: "",
     hoverScale: "",
-    brandCount: "12+",
-    activeGroups: 17,
-    categories: ["Samsung", "OnePlus", "Apple", "+4"],
     groupName: "Techies",
-    boughtTogether: 170,
     description: "Pick what you love from top brands",
   },
   {
@@ -33,11 +29,7 @@ const products = [
     fillContainer: true,
     scale: "",
     hoverScale: "",
-    brandCount: "20+",
-    activeGroups: 32,
-    categories: ["Apple", "Marshall", "Sony", "+18"],
     groupName: "Early Adopters",
-    boughtTogether: 203,
     description: "Pick your product from top brands",
   },
   {
@@ -49,11 +41,7 @@ const products = [
     fillContainer: true,
     scale: "",
     hoverScale: "",
-    brandCount: "15+",
-    activeGroups: 18,
-    categories: ["Samsung", "Sony", "Voltas", "+8"],
     groupName: "Home Makers",
-    boughtTogether: 134,
     description: "Pick your product from top brands",
   },
   {
@@ -65,11 +53,7 @@ const products = [
     fillContainer: true,
     scale: "",
     hoverScale: "",
-    brandCount: "16+",
-    activeGroups: 12,
-    categories: ["Royal Enfield", "Triumph", "TVS", "+3"],
     groupName: "Riders",
-    boughtTogether: 89,
     description: "Pick your product from top brands",
   },
   {
@@ -81,16 +65,13 @@ const products = [
     fillContainer: true,
     scale: "",
     hoverScale: "",
-    brandCount: "23+",
-    activeGroups: 7,
-    categories: ["Maruti", "Mahindra", "Tata", "+2"],
     groupName: "Auto Enthusiasts",
-    boughtTogether: 67,
     description: "Pick your product from top brands",
   },
 ];
 
-export function PopularProducts() {
+export function PopularProducts({ stats }: { stats: { slug: string; groups: number; members: number }[] }) {
+  const categoryStats = Object.fromEntries(stats.map(item => [item.slug, item]));
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: 'left' | 'right') => {
@@ -117,10 +98,10 @@ export function PopularProducts() {
           className="text-center mb-12"
         >
           <h2 className="text-4xl sm:text-5xl font-semibold mb-3">
-            Most Bought Together
+            Explore Buying Groups
           </h2>
           <p className="text-muted-foreground text-base sm:text-lg">
-            Top products people are buying together right now.
+            Explore product categories and connect with other buyers.
           </p>
         </motion.div>
 
@@ -165,27 +146,16 @@ export function PopularProducts() {
                       <p className="text-sm font-medium text-foreground/80">
                         {product.description}
                       </p>
-                      <p className="text-xs text-foreground/70">
-                        Choose from {product.brandCount} top brands
-                      </p>
                     </div>
 
                     {/* Active Groups */}
                     <div className="space-y-2">
                       <p className="text-sm font-semibold text-foreground">
-                        Active groups: {product.activeGroups}
+                        Active groups: {categoryStats[product.slug]?.groups ?? "—"}
                       </p>
                       <div className="flex flex-wrap gap-1.5">
-                        {product.categories.map((category, idx) => (
-                          <span
-                            key={idx}
-                            className="text-xs px-2 py-0.5 bg-accent/30 border border-border rounded"
-                          >
-                            {category}
-                          </span>
-                        ))}
                         <p className="text-xs text-foreground/70">
-                          Bought together: {product.boughtTogether}
+                          Interested buyers: {categoryStats[product.slug]?.members ?? "—"}
                         </p>
                       </div>
                     </div>
@@ -252,27 +222,16 @@ export function PopularProducts() {
                         <p className="text-sm font-medium text-foreground/80">
                           {product.description}
                         </p>
-                        <p className="text-xs text-foreground/70">
-                          Choose from {product.brandCount} top brands
-                        </p>
                       </div>
 
                       {/* Active Groups */}
                       <div className="space-y-2">
                         <p className="text-sm font-semibold text-foreground">
-                          Active groups: {product.activeGroups}
+                          Active groups: {categoryStats[product.slug]?.groups ?? "—"}
                         </p>
                         <div className="flex flex-wrap gap-1.5">
-                          {product.categories.map((category, idx) => (
-                            <span
-                              key={idx}
-                              className="text-xs px-2 py-0.5 bg-card/60 border border-foreground/20 rounded"
-                            >
-                              {category}
-                            </span>
-                          ))}
                           <p className="text-xs text-foreground/70">
-                            Bought together: {product.boughtTogether}
+                            Interested buyers: {categoryStats[product.slug]?.members ?? "—"}
                           </p>
                         </div>
                       </div>
@@ -325,13 +284,13 @@ export function PopularProducts() {
           viewport={{ once: true }}
           className="flex justify-center mt-10"
         >
-          <a
+          <Link
             href="/explore"
             className="inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-foreground px-8 py-3 text-base font-semibold text-background transition hover:bg-background hover:text-foreground"
           >
             Explore All Categories
             <ChevronRight className="w-5 h-5" />
-          </a>
+          </Link>
         </motion.div>
       </div>
     </section>

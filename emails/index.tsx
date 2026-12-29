@@ -32,10 +32,10 @@ export const NotionWaitlistEmail = ({ userFirstname }: EmailProps) => (
           Thanks for being awesome!
         </Text>
         <Text style={paragraph}>
-          You're now part of the first community that believes buying together means getting fair prices and making smarter choices as one.
+          You&apos;re now part of the first community that believes buying together means getting fair prices and making smarter choices as one.
         </Text>
         <Text style={paragraph}>
-          Thanks for being early. The Hive is forming and you're part of it. 💛
+          Thanks for being early. The Hive is forming and you&apos;re part of it. 💛
         </Text>
         <Text style={signOff}>
           Best,

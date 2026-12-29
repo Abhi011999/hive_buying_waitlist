@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { createClient } from "@/lib/supabase/server";
 import HomePage from "@/components/home-page";
 
 export const metadata: Metadata = {
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function Page() {
-  return <HomePage />;
+export default async function Page() {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("hive_public_stats");
+  return <HomePage stats={data || null} />;
 }

@@ -34,12 +34,11 @@ export const createClient = cache(async () => {
 });
 
 /**
- * Fast user retrieval using local JWT session - cached per request.
- * Safe because middleware already validates with getUser() on every request.
+ * Verified user retrieval, cached per request.
  * Uses React cache() to dedupe multiple calls within the same request.
  */
 export const getSessionUser = cache(async (): Promise<User | null> => {
   const supabase = await createClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  return session?.user ?? null;
+  const { data: { user } } = await supabase.auth.getUser();
+  return user ?? null;
 });

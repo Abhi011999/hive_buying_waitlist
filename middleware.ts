@@ -11,5 +11,9 @@ export const config = {
     "/groups/:path*",
     "/profile/:path*",
     "/api/groups/:path*",
+    "/admin/:path*",
+    "/api/admin/:path*",
+    "/notifications/:path*",
+    "/api/session",
   ],
 };

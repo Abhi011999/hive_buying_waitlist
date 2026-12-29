@@ -15,39 +15,19 @@ export async function GET(
 
     const supabase = await createClient();
 
-    // RLS automatically checks membership - one query instead of two!
-    const { data: messages, error } = await supabase
-      .from("group_messages")
-      .select("id, content, created_at, user_id")
-      .eq("product_id", productId)
-      .order("created_at", { ascending: true })
-      .limit(100);
-
-    if (error) {
-      console.error("Fetch messages error:", error);
-      return NextResponse.json(
-        { error: "Failed to fetch messages" },
-        { status: 500 }
-      );
+    const { data: membership } = await supabase.from("group_members").select("group_id").eq("product_id", productId).eq("user_id", user.id).maybeSingle();
+    if (!membership?.group_id) return NextResponse.json({ error: "You must be a group member" }, { status: 403 });
+    const before = request.nextUrl.searchParams.get("before");
+    const beforeId = request.nextUrl.searchParams.get("beforeId");
+    let query = supabase.from("group_messages").select("id, content, created_at, user_id").eq("group_id", membership.group_id).is("removed_at", null);
+    if (before && beforeId) {
+      if (!/^\d{4}-\d{2}-\d{2}T[\d:.]+(?:Z|[+-]\d{2}:\d{2})$/.test(before) || !/^[0-9a-f-]{36}$/i.test(beforeId)) return NextResponse.json({ error: "Invalid cursor" }, { status: 400 });
+      query = query.or(`created_at.lt.${before},and(created_at.eq.${before},id.lt.${beforeId})`);
     }
-
-    // If no messages returned, user might not be a member
-    // Optionally verify membership for better error message
-    if (messages.length === 0) {
-      const { data: membership } = await supabase
-        .from("group_members")
-        .select("id")
-        .eq("product_id", productId)
-        .eq("user_id", user.id)
-        .single();
-      
-      if (!membership) {
-        return NextResponse.json(
-          { error: "You must be a group member to view messages" },
-          { status: 403 }
-        );
-      }
-    }
+    const { data: page, error } = await query.order("created_at", { ascending: false }).order("id", { ascending: false }).limit(51);
+    if (error) return NextResponse.json({ error: "Failed to fetch messages" }, { status: 500 });
+    const messages = page.slice(0, 50).reverse();
+    const hasMore = page.length > 50;
 
     // Fetch profiles for message authors
     const userIds = [...new Set(messages?.map((m) => m.user_id) || [])];
@@ -86,7 +66,7 @@ export async function GET(
       profiles: profilesMap[m.user_id] || null,
     }));
 
-    return NextResponse.json({ messages: messagesWithProfiles });
+    return NextResponse.json({ messages: messagesWithProfiles, hasMore });
   } catch (err) {
     console.error("Fetch messages error:", err);
     return NextResponse.json(
@@ -127,11 +107,13 @@ export async function POST(
       );
     }
 
-    // RLS automatically checks membership - one query instead of two!
+    const { data: membership } = await supabase.from("group_members").select("group_id").eq("product_id", productId).eq("user_id", user.id).maybeSingle();
+    if (!membership?.group_id) return NextResponse.json({ error: "You must be a group member" }, { status: 403 });
     const { data, error } = await supabase
       .from("group_messages")
       .insert({
         product_id: productId,
+        group_id: membership.group_id,
         user_id: user.id,
         content: content.trim(),
       })

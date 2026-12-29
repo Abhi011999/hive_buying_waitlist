@@ -1,77 +1,51 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, getSessionUser } from "@/lib/supabase/server";
-
 export async function POST(request: NextRequest) {
-  try {
-    const user = await getSessionUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const supabase = await createClient();
-
-    const body = await request.json();
-    const { productId, buyingTimeline, city } = body;
-
-    // Validate
-    if (!productId || typeof productId !== "string") {
-      return NextResponse.json(
-        { error: "Product ID is required" },
-        { status: 400 }
-      );
-    }
-
-    if (!["immediately", "1_2_weeks", "after_month"].includes(buyingTimeline)) {
-      return NextResponse.json(
-        { error: "Invalid buying timeline" },
-        { status: 400 }
-      );
-    }
-
-    // Check product exists
-    const { data: product } = await supabase
-      .from("products")
-      .select("id")
-      .eq("id", productId)
-      .single();
-
-    if (!product) {
-      return NextResponse.json(
-        { error: "Product not found" },
-        { status: 404 }
-      );
-    }
-
-    // Upsert group membership (update if already a member)
-    const { data, error } = await supabase
-      .from("group_members")
-      .upsert(
-        {
-          product_id: productId,
-          user_id: user.id,
-          buying_timeline: buyingTimeline,
-          city: city || null,
-        },
-        { onConflict: "product_id,user_id" }
-      )
-      .select()
-      .single();
-
-    if (error) {
-      console.error("Join group error:", error);
-      return NextResponse.json(
-        { error: "Failed to join group" },
-        { status: 500 }
-      );
-    }
-
-    return NextResponse.json({ success: true, data });
-  } catch (err) {
-    console.error("Join group error:", err);
+  if (!(await getSessionUser()))
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const { productId, buyingTimeline, city, country } = await request
+    .json()
+    .catch(() => ({}));
+  if (
+    typeof productId !== "string" ||
+    !["immediately", "1_2_weeks", "after_month"].includes(buyingTimeline) ||
+    typeof city !== "string" ||
+    city.length > 100 ||
+    typeof country !== "string" ||
+    !/^[A-Z]{2}$/.test(country)
+  )
     return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
+      { error: "Select a valid product, timeline and country" },
+      { status: 400 },
+    );
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("hive_join_group", {
+    pid: productId,
+    timing: buyingTimeline,
+    place: city,
+    nation: country,
+  });
+  if (error) {
+    console.error("Join group:", error.message);
+    return NextResponse.json(
+      { error: "Could not join group" },
+      { status: 500 },
     );
   }
+  return NextResponse.json({ success: true, groupId: data });
+}
+export async function DELETE(request: NextRequest) {
+  if (!(await getSessionUser()))
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const { productId } = await request.json().catch(() => ({}));
+  if (typeof productId !== "string")
+    return NextResponse.json({ error: "Product required" }, { status: 400 });
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("hive_leave_group", { pid: productId });
+  if (error)
+    return NextResponse.json(
+      { error: "Could not leave group" },
+      { status: 500 },
+    );
+  return NextResponse.json({ success: true });
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { safeRedirect } from "@/lib/groups";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -17,11 +18,13 @@ import {
 
 type AuthFormProps = {
   mode: "login" | "signup";
+  redirectTo?: string;
   className?: string;
 };
 
-export function AuthForm({ mode, className }: AuthFormProps) {
+export function AuthForm({ mode, className, redirectTo }: AuthFormProps) {
   const router = useRouter();
+  const destination = safeRedirect(redirectTo);
   const supabase = createClient();
 
   const [email, setEmail] = useState("");
@@ -38,7 +41,7 @@ export function AuthForm({ mode, className }: AuthFormProps) {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}`,
       },
     });
     if (error) {
@@ -117,7 +120,8 @@ export function AuthForm({ mode, className }: AuthFormProps) {
       toast.error(error.message);
     } else {
       toast.success("Successfully signed in!");
-      router.push("/");
+      await fetch("/api/session", { method: "POST" }).catch(() => {});
+      router.push(destination);
       router.refresh();
     }
     setLoading(false);
@@ -293,14 +297,14 @@ export function AuthForm({ mode, className }: AuthFormProps) {
         {isLogin ? (
           <>
             Don&apos;t have an account?{" "}
-            <a href="/signup" className="underline underline-offset-4">
+            <a href={`/signup?redirect=${encodeURIComponent(destination)}`} className="underline underline-offset-4">
               Sign up
             </a>
           </>
         ) : (
           <>
             Already have an account?{" "}
-            <a href="/login" className="underline underline-offset-4">
+            <a href={`/login?redirect=${encodeURIComponent(destination)}`} className="underline underline-offset-4">
               Log in
             </a>
           </>

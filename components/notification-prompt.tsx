@@ -17,26 +17,25 @@ const isIOSSafari = () => {
 // Check if running as PWA (standalone mode)
 const isPWA = () => {
   if (typeof window === "undefined") return false;
-  return window.matchMedia("(display-mode: standalone)").matches ||
-    (window.navigator as any).standalone === true;
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (window.navigator as any).standalone === true
+  );
 };
 
 export function NotificationPrompt() {
   const [show, setShow] = useState(false);
-  const [permission, setPermission] = useState<NotificationPermission>("default");
-  const [isIOS, setIsIOS] = useState(false);
+  const [permission, setPermission] =
+    useState<NotificationPermission>("default");
 
   useEffect(() => {
     // Check for iOS Safari
     if (isIOSSafari() && !isPWA()) {
-      setIsIOS(true);
       // Don't show notification prompt on iOS Safari (not supported)
       return;
     }
 
     if (!("Notification" in window)) return;
-
-    setPermission(Notification.permission);
 
     // Show prompt if permission not yet decided and user hasn't dismissed
     const dismissed = localStorage.getItem("notification-prompt-dismissed");
@@ -72,7 +71,7 @@ export function NotificationPrompt() {
   };
 
   // Don't show on iOS Safari (not supported without PWA)
-  if (isIOS) return null;
+
   if (!show || permission !== "default") return null;
 
   return (
@@ -80,8 +79,7 @@ export function NotificationPrompt() {
       <div className="rounded-2xl border border-black/10 bg-white p-4 shadow-xl">
         <button
           onClick={handleDismiss}
-          className="absolute right-3 top-3 text-black/30 hover:text-black/60"
-        >
+          className="absolute right-3 top-3 text-black/30 hover:text-black/60">
           <X className="h-4 w-4" />
         </button>
         <div className="flex items-start gap-3">
@@ -93,22 +91,21 @@ export function NotificationPrompt() {
               Enable notifications
             </h3>
             <p className="mt-1 text-xs text-black/60">
-              Get notified when someone messages in your buying groups.
+              Get updates when your groups reach milestones or receive new
+              messages.
             </p>
             <div className="mt-3 flex gap-2">
               <Button
                 size="sm"
                 onClick={handleEnable}
-                className="h-8 rounded-full text-xs"
-              >
+                className="h-8 rounded-full text-xs">
                 Enable
               </Button>
               <Button
                 size="sm"
                 variant="ghost"
                 onClick={handleDismiss}
-                className="h-8 rounded-full text-xs"
-              >
+                className="h-8 rounded-full text-xs">
                 Not now
               </Button>
             </div>

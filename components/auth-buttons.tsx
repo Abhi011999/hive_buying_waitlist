@@ -4,6 +4,9 @@ import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
+import { useGroupUpdateCount } from "@/hooks/use-notifications";
+import { Bell } from "lucide-react";
+import { isAdminEmail } from "@/lib/admin";
 import type { User } from "@supabase/supabase-js";
 
 function getInitials(user: User): string {
@@ -50,6 +53,7 @@ function getAvatarUrl(user: User): string | null {
 }
 
 export function AuthButtons() {
+  const updates = useGroupUpdateCount();
   const supabaseRef = useRef(createClient());
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -88,6 +92,9 @@ export function AuthButtons() {
     const firstName = getFirstName(user);
 
     return (
+      <div className="flex items-center gap-2">
+        {isAdminEmail(user.email) && <Link href="/admin" className="hidden sm:block rounded-full border border-white/20 px-3 py-2 text-xs text-white">Admin</Link>}
+        <Link href="/notifications" aria-label="Notifications" className="relative rounded-full border border-white/20 p-2 text-white"><Bell size={17}/>{updates>0&&<span className="absolute -right-1 -top-1 rounded-full bg-amber-300 px-1.5 text-[10px] font-bold text-black">{updates}</span>}</Link>
       <Link
         href="/profile"
         className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1 pl-3 pr-1 transition duration-200 hover:border-white/40 hover:ring-2 hover:ring-white/20 focus:outline-none focus:ring-2 focus:ring-white/30"
@@ -112,6 +119,7 @@ export function AuthButtons() {
           )}
         </div>
       </Link>
+      </div>
     );
   }
 

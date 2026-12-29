@@ -1,11 +1,11 @@
 "use client";
-
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -13,197 +13,166 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { TIMELINES, GroupDetail, countryName } from "@/lib/groups";
+import { useUnreadMessages } from "@/hooks/use-unread-messages";
 import { LOCATIONS } from "@/lib/constants";
-
-type IntentModalProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  productId: string;
-  productName: string;
-};
-
-type Timeline = "immediately" | "1_2_weeks" | "after_month" | "";
-
+// ISO region codes allow buyers from any country to enter their location.
+const regionCodes = Array.from({ length: 26 }, (_, i) =>
+  String.fromCharCode(65 + i),
+)
+  .flatMap((a) =>
+    Array.from({ length: 26 }, (_, i) => a + String.fromCharCode(65 + i)),
+  )
+  .filter(
+    (code) =>
+      countryName(code) !== code &&
+      countryName(code) !== "Unknown" &&
+      !["ZZ", "EU", "UN", "QO", "XA", "XB"].includes(code),
+  );
+const allCountries = regionCodes.sort((a, b) =>
+  countryName(a).localeCompare(countryName(b)),
+);
 export function IntentModal({
   open,
   onOpenChange,
   productId,
   productName,
-}: IntentModalProps) {
+  group,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  productId: string;
+  productName: string;
+  group?: GroupDetail | null;
+}) {
   const router = useRouter();
-  // Use useRef to avoid recreating client on every render - CRITICAL FIX
-  const supabaseRef = useRef(createClient());
-  const [timeline, setTimeline] = useState<Timeline>("");
+  const { refetch } = useUnreadMessages();
+  const [timeline, setTimeline] = useState("");
+  const [country, setCountry] = useState("IN");
   const [city, setCity] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   useEffect(() => {
     if (open) {
-      supabaseRef.current.auth.getUser().then(({ data: { user } }) => {
-        setIsAuthenticated(!!user);
-      });
+      setTimeline(group?.buying_timeline || "");
+      setCity(group?.member_city || "");
+      setCountry(group?.country || "IN");
+      createClient()
+        .auth.getUser()
+        .then(({ data }) => setAuthenticated(!!data.user));
     }
-  }, [open]);
-
-  const handleLogin = useCallback(() => {
-    const returnUrl = window.location.pathname;
-    router.push(`/login?redirect=${encodeURIComponent(returnUrl)}`);
-    onOpenChange(false);
-  }, [router, onOpenChange]);
-
-  const handleTimelineSelect = useCallback((value: Timeline) => {
-    setTimeline(value);
-  }, []);
-
-  const handleSubmit = useCallback(async () => {
-    if (!timeline) {
-      toast.error("Please select a buying timeline");
-      return;
-    }
-
+  }, [open, group]);
+  async function submit() {
+    if (!timeline) return;
     setLoading(true);
     try {
-      const res = await fetch("/api/groups/join", {
+      const response = await fetch("/api/groups/join", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           productId,
           buyingTimeline: timeline,
-          city: city.trim() || null,
+          country,
+          city,
         }),
       });
-
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Failed to join group");
-      }
-
-      toast.success(`You've joined the ${productName} group!`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      toast.success(
+        group ? "Buying preferences updated" : "You joined the buying group",
+      );
       onOpenChange(false);
+      await refetch();
+      window.dispatchEvent(new Event("hive-group-updates"));
       router.push(`/groups/${productId}`);
-    } catch (err: any) {
-      toast.error(err.message || "Something went wrong");
+      router.refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Unable to join group",
+      );
     } finally {
       setLoading(false);
     }
-  }, [timeline, productId, city, productName, onOpenChange, router]);
-
+  }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
-        {isAuthenticated === false ? (
-          <>
-            <DialogHeader>
-              <DialogTitle>Sign in to continue</DialogTitle>
-              <DialogDescription>
-                You need to be logged in to join a buying group for{" "}
-                <span className="font-medium text-foreground">{productName}</span>.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="flex flex-col gap-3 pt-2">
-              <Button onClick={handleLogin} className="w-full">
-                Log in / Sign up
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => onOpenChange(false)}
-                className="w-full"
-              >
-                Cancel
-              </Button>
-            </div>
-          </>
-        ) : isAuthenticated === true ? (
-          <>
-            <DialogHeader>
-              <DialogTitle>Join the {productName} group</DialogTitle>
-              <DialogDescription>
-                Answer a quick question to get matched with other buyers.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="flex flex-col gap-5 pt-2">
-              {/* Question 1: Timeline */}
-              <div className="space-y-2">
-                <Label className="text-sm font-medium">
-                  How soon are you willing to buy?
-                </Label>
-                <div className="flex flex-col gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleTimelineSelect("immediately")}
-                    className={`rounded-xl border-2 px-4 py-3 text-left text-sm font-medium transition ${
-                      timeline === "immediately"
-                        ? "border-foreground bg-foreground/5 text-foreground"
-                        : "border-foreground/10 text-foreground/60 hover:border-foreground/30"
-                    }`}
-                  >
-                    Immediately
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleTimelineSelect("1_2_weeks")}
-                    className={`rounded-xl border-2 px-4 py-3 text-left text-sm font-medium transition ${
-                      timeline === "1_2_weeks"
-                        ? "border-foreground bg-foreground/5 text-foreground"
-                        : "border-foreground/10 text-foreground/60 hover:border-foreground/30"
-                    }`}
-                  >
-                    1 - 2 weeks
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleTimelineSelect("after_month")}
-                    className={`rounded-xl border-2 px-4 py-3 text-left text-sm font-medium transition ${
-                      timeline === "after_month"
-                        ? "border-foreground bg-foreground/5 text-foreground"
-                        : "border-foreground/10 text-foreground/60 hover:border-foreground/30"
-                    }`}
-                  >
-                    After a month
-                  </button>
-                </div>
-              </div>
-
-              {/* Question 2: City (optional) */}
-              <div className="space-y-2">
-                <Label className="text-sm font-medium">
-                  What&apos;s your city?{" "}
-                  <span className="text-foreground/40">(optional)</span>
-                </Label>
-                <Select value={city} onValueChange={setCity}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select your city" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {LOCATIONS.map((loc) => (
-                      <SelectItem key={loc} value={loc}>
-                        {loc}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <Button
-                onClick={handleSubmit}
-                disabled={loading || !timeline}
-                className="w-full rounded-full"
-              >
-                {loading ? "Joining..." : "Join Group"}
-              </Button>
-            </div>
-          </>
+        <DialogHeader>
+          <DialogTitle>
+            {group ? "Edit buying preferences" : `Team up for ${productName}`}
+          </DialogTitle>
+          <DialogDescription>
+            We&apos;ll match you with buyers planning a purchase around the same
+            time and location.
+          </DialogDescription>
+        </DialogHeader>
+        {authenticated === false ? (
+          <Button
+            onClick={() =>
+              router.push(
+                `/login?redirect=${encodeURIComponent(`/groups/${productId}?join=1`)}`,
+              )
+            }>
+            Log in / Sign up
+          </Button>
+        ) : authenticated === null ? (
+          <p className="py-6 text-center">Checking account…</p>
         ) : (
-          <div className="flex items-center justify-center py-8">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground" />
+          <div className="space-y-5">
+            <div className="space-y-2">
+              <Label>When do you plan to buy?</Label>
+              {Object.entries(TIMELINES)
+                .filter(([key]) => key !== "legacy")
+                .map(([key, label]) => (
+                  <button
+                    type="button"
+                    key={key}
+                    onClick={() => setTimeline(key)}
+                    className={`block w-full rounded-xl border px-4 py-3 text-left text-sm ${timeline === key ? "border-foreground bg-foreground/10 font-semibold" : "border-border"}`}>
+                    {label}
+                  </button>
+                ))}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="group-country">Country</Label>
+              <select
+                id="group-country"
+                className="w-full rounded-lg border bg-card p-3 text-sm"
+                value={country}
+                onChange={(e) => {
+                  setCountry(e.target.value);
+                  setCity("");
+                }}>
+                {allCountries.map((code) => (
+                  <option value={code} key={code}>
+                    {countryName(code)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="group-city">City (optional)</Label>
+              <Input
+                id="group-city"
+                list="group-cities"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                maxLength={100}
+                placeholder="Enter your city"
+              />
+              <datalist id="group-cities">
+                {country === "IN" &&
+                  LOCATIONS.filter((c) => c !== "Other City").map((c) => (
+                    <option key={c} value={c} />
+                  ))}
+              </datalist>
+            </div>
+            <Button
+              className="w-full rounded-full"
+              disabled={loading || !timeline}
+              onClick={submit}>
+              {loading ? "Saving…" : group ? "Save preferences" : "Join group"}
+            </Button>
           </div>
         )}
       </DialogContent>

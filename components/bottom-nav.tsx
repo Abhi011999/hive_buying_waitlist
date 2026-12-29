@@ -17,6 +17,7 @@ export function BottomNav() {
   const pathname = usePathname();
   const { totalUnread } = useUnreadMessages();
 
+  if (pathname.startsWith("/admin")) return null;
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-black/10 bg-white/80 backdrop-blur-xl sm:hidden">
       <div className="flex items-center justify-around py-2">

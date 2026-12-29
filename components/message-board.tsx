@@ -1,288 +1,227 @@
 "use client";
-
-import { useState, useEffect, useRef } from "react";
-import { toast } from "sonner";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { Send } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 import { useUnreadMessages } from "@/hooks/use-unread-messages";
-
-// Utility function moved outside component to avoid recreation on every render
-const formatTime = (dateStr: string) => {
-  const d = new Date(dateStr);
-  const now = new Date();
-  const diffMs = now.getTime() - d.getTime();
-  const diffMins = Math.floor(diffMs / 60000);
-  if (diffMins < 1) return "Just now";
-  if (diffMins < 60) return `${diffMins}m ago`;
-  const diffHours = Math.floor(diffMins / 60);
-  if (diffHours < 24) return `${diffHours}h ago`;
-  const diffDays = Math.floor(diffHours / 24);
-  if (diffDays < 7) return `${diffDays}d ago`;
-  return d.toLocaleDateString();
-};
-
 type Message = {
   id: string;
   content: string;
   created_at: string;
   user_id: string;
-  profiles: {
-    full_name: string | null;
-    avatar_url: string | null;
-  } | null;
+  profiles?: { full_name: string | null; avatar_url: string | null } | null;
 };
-
 export function MessageBoard({
   productId,
   currentUserId,
   isMember,
+  groupId,
+  canPost = true,
 }: {
   productId: string;
   currentUserId: string | null;
   isMember: boolean;
+  groupId?: string;
+  canPost?: boolean;
 }) {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [newMessage, setNewMessage] = useState("");
   const [loading, setLoading] = useState(true);
+  const [more, setMore] = useState(false);
+  const [olderLoading, setOlderLoading] = useState(false);
+  const [error, setError] = useState(false);
+  const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const supabaseRef = useRef(createClient());
+  const list = useRef<HTMLDivElement>(null);
   const { markAsRead } = useUnreadMessages();
-
-  useEffect(() => {
-    if (!isMember || !currentUserId) {
-      setLoading(false);
-      return;
+  const endpoint = `/api/groups/${productId}/messages`;
+  const pageCount = useRef(1);
+  const requestVersion = useRef(0);
+  const scrollAnchor = useRef<{ height: number; top: number } | null>(null);
+  const followLatest = useRef(true);
+  const refresh = useCallback(async () => {
+    const version = ++requestVersion.current;
+    try {
+      let result: Message[] = [];
+      let hasMore = true;
+      for (let index = 0; index < pageCount.current && hasMore; index++) {
+        const first = result[0];
+        const cursor = first
+          ? `?${new URLSearchParams({ before: first.created_at, beforeId: first.id })}`
+          : "";
+        const response = await fetch(`${endpoint}${cursor}`);
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        result = [...(data.messages || []), ...result];
+        hasMore = data.hasMore;
+      }
+      if (version !== requestVersion.current) return;
+      const box = list.current;
+      followLatest.current =
+        !box || box.scrollHeight - box.scrollTop - box.clientHeight < 70;
+      setMessages(result);
+      setMore(hasMore);
+      setError(false);
+      await markAsRead(productId);
+    } catch {
+      if (version === requestVersion.current) setError(true);
+    } finally {
+      if (version === requestVersion.current) setLoading(false);
     }
-
-    const supabase = supabaseRef.current;
-
-    // Initial fetch
-    fetchMessages();
-    // Mark as read when opening chat
-    markAsRead(productId);
-
-    // Set up real-time subscription
+  }, [endpoint, productId, markAsRead]);
+  useEffect(() => {
+    if (!isMember || !groupId) return;
+    pageCount.current = 1;
+    setLoading(true);
+    setMessages([]);
+    void refresh();
+    const supabase = createClient();
     const channel = supabase
-      .channel(`group-messages-${productId}`)
+      .channel(`discussion-${groupId}`)
       .on(
         "postgres_changes",
         {
-          event: "INSERT",
           schema: "public",
           table: "group_messages",
-          filter: `product_id=eq.${productId}`,
+          event: "*",
+          filter: `group_id=eq.${groupId}`,
         },
-        async (payload) => {
-          // Fetch the full message with profile info
-          const newMsg = payload.new as any;
-          
-          // Get profile for the new message
-          const { data: profile } = await supabaseRef.current
-            .from("profiles")
-            .select("full_name, avatar_url")
-            .eq("id", newMsg.user_id)
-            .single();
-
-          // If no profile name, try to get current user's metadata as fallback
-          let fullName = profile?.full_name;
-          let avatarUrl = profile?.avatar_url;
-          
-          if (!fullName && newMsg.user_id === currentUserId) {
-            // For own messages, we can use session data
-            const { data: { user } } = await supabaseRef.current.auth.getUser();
-            if (user) {
-              fullName = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0] || null;
-              avatarUrl = avatarUrl || user.user_metadata?.avatar_url || user.user_metadata?.picture || null;
-            }
-          }
-
-          const messageWithProfile: Message = {
-            id: newMsg.id,
-            content: newMsg.content,
-            created_at: newMsg.created_at,
-            user_id: newMsg.user_id,
-            profiles: {
-              full_name: fullName || null,
-              avatar_url: avatarUrl || null,
-            },
-          };
-
-          // Only add if not already in the list (avoid duplicates from own messages)
-          setMessages((prev) => {
-            if (prev.some((m) => m.id === messageWithProfile.id)) {
-              return prev;
-            }
-            return [...prev, messageWithProfile];
-          });
-
-          // Mark as read if it's from someone else
-          if (newMsg.user_id !== currentUserId) {
-            markAsRead(productId);
-          }
-        }
+        () => void refresh(),
       )
       .subscribe();
-
+    const timer = setInterval(refresh, 30000);
     return () => {
-      supabaseRef.current.removeChannel(channel);
+      requestVersion.current += 1;
+      clearInterval(timer);
+      void supabase.removeChannel(channel);
     };
-  }, [productId, isMember, currentUserId, markAsRead]);
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
-
-  const fetchMessages = async () => {
-    try {
-      const res = await fetch(`/api/groups/${productId}/messages`);
-      if (res.ok) {
-        const data = await res.json();
-        setMessages(data.messages || []);
-      }
-    } catch {
-      // Silently fail
-    } finally {
-      setLoading(false);
+  }, [groupId, isMember, refresh]);
+  useLayoutEffect(() => {
+    const box = list.current;
+    if (!box) return;
+    if (scrollAnchor.current) {
+      box.scrollTop =
+        scrollAnchor.current.top +
+        box.scrollHeight -
+        scrollAnchor.current.height;
+      scrollAnchor.current = null;
+    } else if (followLatest.current) {
+      box.scrollTop = box.scrollHeight;
     }
-  };
-
-  const handleSend = async (e: React.FormEvent) => {
+  }, [messages]);
+  async function loadOlder() {
+    if (!messages.length || olderLoading) return;
+    const box = list.current;
+    if (box)
+      scrollAnchor.current = { height: box.scrollHeight, top: box.scrollTop };
+    setOlderLoading(true);
+    pageCount.current += 1;
+    await refresh();
+    setOlderLoading(false);
+  }
+  async function send(e: React.FormEvent) {
     e.preventDefault();
-    if (!newMessage.trim() || sending) return;
-
-    const messageContent = newMessage.trim();
+    if (!text.trim() || sending) return;
     setSending(true);
-    setNewMessage(""); // Clear immediately for better UX
-    
     try {
-      const res = await fetch(`/api/groups/${productId}/messages`, {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: messageContent }),
+        body: JSON.stringify({ content: text }),
       });
-
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Failed to send");
-      }
-
-      // Don't add message here - let realtime handle it to avoid duplicates
-      // The realtime subscription will add the message
-    } catch (err: any) {
-      toast.error(err.message || "Failed to send message");
-      setNewMessage(messageContent); // Restore message on error
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      setText("");
+      await refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Message could not be sent",
+      );
     } finally {
       setSending(false);
     }
-  };
-
-  if (!isMember) {
+  }
+  if (!isMember)
     return (
-      <div className="rounded-2xl border-2 border-dashed border-foreground/10 p-8 text-center">
-        <p className="text-sm text-foreground/40">
-          Join this group to see and participate in the discussion.
-        </p>
+      <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-foreground/60">
+        Join a buying group to participate in its discussion.
       </div>
     );
-  }
-
   return (
-    <div className="flex flex-col rounded-2xl border-2 border-foreground/10 bg-card">
-      {/* Messages list */}
-      <div className="max-h-96 min-h-[200px] overflow-y-auto p-4">
+    <div className="rounded-2xl border bg-card">
+      <div
+        ref={list}
+        className="max-h-96 min-h-52 space-y-3 overflow-y-auto p-4">
+        {more && (
+          <button
+            className="mx-auto block text-xs underline"
+            disabled={olderLoading}
+            onClick={loadOlder}>
+            {olderLoading ? "Loading…" : "Load older messages"}
+          </button>
+        )}
         {loading ? (
-          <div className="flex items-center justify-center py-8">
-            <div className="h-5 w-5 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground" />
-          </div>
-        ) : messages.length === 0 ? (
-          <div className="flex items-center justify-center py-8 text-sm text-foreground/40">
-            No messages yet. Be the first to say hello!
-          </div>
+          <p className="text-center text-sm">Loading discussion…</p>
+        ) : error ? (
+          <button onClick={refresh} className="text-sm underline">
+            Could not load discussion. Try again.
+          </button>
+        ) : !messages.length ? (
+          <p className="py-7 text-center text-sm text-foreground/50">
+            No messages yet. Say hello!
+          </p>
         ) : (
-          <div className="flex flex-col gap-3">
-            {messages.map((msg) => {
-              const isOwn = msg.user_id === currentUserId;
-              const name = msg.profiles?.full_name || "User";
-              const initials = name
-                .split(" ")
-                .map((w) => w[0])
-                .slice(0, 2)
-                .join("")
-                .toUpperCase() || "U";
-
-              return (
+          messages.map((m) => {
+            const own = m.user_id === currentUserId;
+            return (
+              <div key={m.id} className={`flex ${own ? "justify-end" : ""}`}>
                 <div
-                  key={msg.id}
-                  className={`flex gap-2.5 ${isOwn ? "flex-row-reverse" : ""}`}
-                >
-                  {/* Avatar */}
-                  {msg.profiles?.avatar_url ? (
-                    <img
-                      src={msg.profiles.avatar_url}
-                      alt={name}
-                      className="h-7 w-7 flex-shrink-0 rounded-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-foreground/10 text-[10px] font-semibold text-foreground/60">
-                      {initials}
-                    </div>
-                  )}
-
-                  {/* Message bubble */}
-                  <div
-                    className={`max-w-[75%] rounded-2xl px-3.5 py-2 ${
-                      isOwn
-                        ? "bg-foreground text-background"
-                        : "bg-foreground/5 text-foreground"
-                    }`}
-                  >
-                    {!isOwn && (
-                      <p className="mb-0.5 text-[10px] font-semibold opacity-60">
-                        {name}
-                      </p>
-                    )}
-                    <p className="text-sm">{msg.content}</p>
-                    <p
-                      className={`mt-0.5 text-[10px] ${
-                        isOwn ? "text-background/50" : "text-foreground/30"
-                      }`}
-                    >
-                      {formatTime(msg.created_at)}
+                  className={`max-w-[85%] break-words rounded-xl px-4 py-2 ${own ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+                  {!own && (
+                    <p className="text-xs font-semibold opacity-75">
+                      {m.profiles?.full_name || "Buyer"}
                     </p>
-                  </div>
+                  )}
+                  <p className="text-sm">{m.content}</p>
+                  <p className="text-[10px] opacity-60">
+                    {new Date(m.created_at).toLocaleString([], {
+                      dateStyle: "short",
+                      timeStyle: "short",
+                    })}
+                  </p>
                 </div>
-              );
-            })}
-            <div ref={messagesEndRef} />
-          </div>
+              </div>
+            );
+          })
         )}
       </div>
-
-      {/* Input */}
-      <form
-        onSubmit={handleSend}
-        className="flex items-center gap-2 border-t border-foreground/10 p-3"
-      >
-        <Input
-          value={newMessage}
-          onChange={(e) => setNewMessage(e.target.value)}
-          placeholder="Type a message..."
-          className="flex-1 border-foreground/10"
-          maxLength={1000}
-        />
-        <Button
-          type="submit"
-          size="icon"
-          disabled={sending || !newMessage.trim()}
-          className="h-9 w-9 shrink-0 rounded-full"
-        >
-          <Send className="h-4 w-4" />
-        </Button>
-      </form>
+      {canPost ? (
+        <form onSubmit={send} className="flex gap-2 border-t p-3">
+          <Input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            maxLength={1000}
+            placeholder="Type a message…"
+          />
+          <Button
+            size="icon"
+            disabled={sending || !text.trim()}
+            aria-label="Send message">
+            <Send size={16} />
+          </Button>
+        </form>
+      ) : (
+        <p className="border-t p-3 text-center text-xs text-foreground/60">
+          This group&apos;s discussion is closed.
+        </p>
+      )}
     </div>
   );
 }

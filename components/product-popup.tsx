@@ -43,12 +43,11 @@ export function ProductPopup({ open, onOpenChange, productName }: ProductPopupPr
     note: "",
   });
 
-  // Update product when productName changes
-  useEffect(() => {
-    if (productName) {
-      setFormData(prev => ({ ...prev, product: productName }));
-    }
-  }, [productName]);
+  const [previousProduct, setPreviousProduct] = useState(productName);
+  if (previousProduct !== productName) {
+    setPreviousProduct(productName);
+    setFormData(prev => ({ ...prev, product: productName }));
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

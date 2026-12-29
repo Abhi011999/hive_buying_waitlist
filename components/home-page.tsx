@@ -14,7 +14,7 @@ import TextBlur from "@/components/ui/text-blur";
 import { FlipWords } from "@/components/ui/flip-words";
 import { containerVariants, itemVariants } from "@/lib/animation-variants";
 
-export default function HomePage() {
+export default function HomePage({ stats }: { stats: { users: number; categories: { slug: string; groups: number; members: number }[] } | null }) {
   const users = [
     {
       id: 1,
@@ -121,7 +121,7 @@ export default function HomePage() {
             >
               <div className="flex w-fit items-center justify-center rounded-full border border-white/30 bg-white/10 backdrop-blur-sm text-center">
                 <div className="px-4 py-1.5 text-sm sm:text-base font-medium text-white">
-                  🎉 12309+ people already joined
+                  {stats ? `${stats.users.toLocaleString("en-IN")} people already joined` : "Join the HiveBuying community"}
                 </div>
               </div>
             </motion.div>
@@ -147,10 +147,11 @@ export default function HomePage() {
               </Link>
             </motion.div>
           </motion.div>
+          <Link href="/explore" className="mt-7 rounded-full bg-white px-7 py-3 text-sm font-semibold text-[#1a2226] shadow-lg hover:bg-white/90">Explore buying groups</Link>
         </div>
       </section>
 
-      <PopularProducts />
+      <PopularProducts stats={stats?.categories || []} />
 
       <BrandGallery />
 

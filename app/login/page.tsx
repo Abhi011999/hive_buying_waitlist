@@ -29,7 +29,8 @@ export const metadata: Metadata = {
     "We are a group buying company in India helping communities buy together and save more on every purchase. Simple, smart, and transparent.",
 };
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ redirect?: string }> }) {
+  const { redirect } = await searchParams;
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
       <div className="flex flex-col gap-4 p-6 md:p-10">
@@ -44,7 +45,7 @@ export default function LoginPage() {
         </div>
         <div className="flex flex-1 items-center justify-center">
           <div className="w-full max-w-xs">
-            <AuthForm mode="login" />
+            <AuthForm mode="login" redirectTo={redirect} />
           </div>
         </div>
       </div>

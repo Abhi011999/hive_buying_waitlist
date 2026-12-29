@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Users, ChevronRight, Tag } from "lucide-react";
 import { useUnreadMessages } from "@/hooks/use-unread-messages";
+import { GROUP_STATUSES, TIMELINES, GroupDetail } from "@/lib/groups";
 import { memo } from "react";
 
 type GroupCardProps = {
@@ -18,10 +19,11 @@ type GroupCardProps = {
     };
   };
   memberCount: number;
+  group: GroupDetail;
   lastMessage?: { content: string; created_at: string };
 };
 
-function GroupCardComponent({ membership, memberCount, lastMessage }: GroupCardProps) {
+function GroupCardComponent({ membership, memberCount, lastMessage, group }: GroupCardProps) {
   const { unreadCounts } = useUnreadMessages();
   const product = membership.products;
   const unreadCount = unreadCounts[product.id] || 0;
@@ -70,6 +72,7 @@ function GroupCardComponent({ membership, memberCount, lastMessage }: GroupCardP
             </span>
           )}
         </div>
+        <p className="mt-1 text-xs text-amber-300">{TIMELINES[group.buying_timeline]} · {GROUP_STATUSES[group.status]}{group.member_city ? ` · ${group.member_city}` : ""}</p>
         {lastMessage && (
           <p className={`mt-1 truncate text-xs ${unreadCount > 0 ? "font-medium text-foreground/70" : "text-foreground/40"}`}>
             {lastMessage.content}

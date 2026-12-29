@@ -1,0 +1,291 @@
+"use client";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Plus, Pencil, Package } from "lucide-react";
+type Product = {
+  id: string;
+  name: string;
+  slug: string;
+  brand: string | null;
+  description: string | null;
+  image_url: string | null;
+  category_id: string;
+  subcategory_id: string | null;
+  target_group_size: number;
+};
+type Catalogue = {
+  products: Product[];
+  categories: { id: string; name: string }[];
+  subcategories: { id: string; name: string; category_id: string }[];
+};
+const blank: Product = {
+  id: "",
+  name: "",
+  slug: "",
+  brand: "",
+  description: "",
+  image_url: "",
+  category_id: "",
+  subcategory_id: null,
+  target_group_size: 10,
+};
+export function AdminCatalogue({ onChange }: { onChange: () => void }) {
+  const [data, setData] = useState<Catalogue | null>(null);
+  const [query, setQuery] = useState("");
+  const [product, setProduct] = useState<Product | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(false);
+  async function load() {
+    try {
+      const res = await fetch("/api/admin?catalogue=1");
+      if (!res.ok) throw new Error();
+      setData(await res.json());
+      setError(false);
+    } catch {
+      setError(true);
+    }
+  }
+  useEffect(() => {
+    void load();
+  }, []);
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (!product) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "saveProduct", product }),
+      });
+      if (!res.ok) throw new Error();
+      setProduct(null);
+      toast.success("Product saved");
+      await load();
+      onChange();
+    } catch {
+      toast.error("Could not save product. Check the product details.");
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <div className="rounded-2xl border border-white/10 bg-[#222b30] p-5">
+      <div className="mb-5 flex flex-wrap justify-between gap-3">
+        <div>
+          <h2 className="font-semibold">Product catalogue</h2>
+          <p className="mt-1 text-xs text-white/50">
+            Manage product information and group targets.
+          </p>
+        </div>
+        <Button
+          onClick={() =>
+            setProduct({ ...blank, category_id: data?.categories[0]?.id || "" })
+          }
+          disabled={!data}>
+          <Plus size={16} className="mr-2" />
+          Add product
+        </Button>
+      </div>
+      <Input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Search products"
+        className="mb-4 max-w-sm"
+      />
+      {error && (
+        <button onClick={load}>Could not load catalogue. Retry.</button>
+      )}
+      {!data && !error && (
+        <p className="py-8 text-center text-white/50">Loading products…</p>
+      )}
+      <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+        {data?.products
+          .filter((p) =>
+            `${p.name} ${p.brand}`.toLowerCase().includes(query.toLowerCase()),
+          )
+          .map((p) => (
+            <div
+              key={p.id}
+              className="flex items-center gap-3 rounded-xl border border-white/10 p-3">
+              <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-white/5">
+                {p.image_url ? (
+                  <img
+                    src={p.image_url}
+                    alt=""
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <Package size={23} />
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">{p.name}</p>
+                <p className="text-xs text-white/50">
+                  {data.categories.find((c) => c.id === p.category_id)?.name ||
+                    "Product"}{" "}
+                  · Target {p.target_group_size}
+                </p>
+              </div>
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label={`Edit ${p.name}`}
+                onClick={() => setProduct(p)}>
+                <Pencil size={16} />
+              </Button>
+            </div>
+          ))}
+      </div>
+      <Dialog
+        open={!!product}
+        onOpenChange={(open) => {
+          if (!open) setProduct(null);
+        }}>
+        <DialogContent className="max-h-[90vh] overflow-auto">
+          <DialogHeader>
+            <DialogTitle>
+              {product?.id ? "Edit product" : "Add product"}
+            </DialogTitle>
+            <DialogDescription>
+              Product details appear in Explore.
+            </DialogDescription>
+          </DialogHeader>
+          {product && (
+            <form onSubmit={save} className="space-y-3">
+              <div>
+                <Label>Name</Label>
+                <Input
+                  required
+                  value={product.name}
+                  onChange={(e) =>
+                    setProduct({
+                      ...product,
+                      name: e.target.value,
+                      slug: product.id
+                        ? product.slug
+                        : e.target.value
+                            .toLowerCase()
+                            .replace(/[^a-z0-9]+/g, "-")
+                            .replace(/^-|-$/g, ""),
+                    })
+                  }
+                />
+              </div>
+              <div>
+                <Label>Slug</Label>
+                <Input
+                  required
+                  value={product.slug}
+                  onChange={(e) =>
+                    setProduct({ ...product, slug: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <Label>Brand</Label>
+                <Input
+                  value={product.brand || ""}
+                  onChange={(e) =>
+                    setProduct({ ...product, brand: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <Label>Category</Label>
+                <select
+                  required
+                  className="mt-1 w-full rounded-md border bg-card p-2 text-sm"
+                  value={product.category_id}
+                  onChange={(e) =>
+                    setProduct({
+                      ...product,
+                      category_id: e.target.value,
+                      subcategory_id: null,
+                    })
+                  }>
+                  <option value="">Select a category</option>
+                  {data?.categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <Label>Subcategory</Label>
+                <select
+                  className="mt-1 w-full rounded-md border bg-card p-2 text-sm"
+                  value={product.subcategory_id || ""}
+                  onChange={(e) =>
+                    setProduct({
+                      ...product,
+                      subcategory_id: e.target.value || null,
+                    })
+                  }>
+                  <option value="">None</option>
+                  {data?.subcategories
+                    .filter((c) => c.category_id === product.category_id)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+              <div>
+                <Label>Group target</Label>
+                <Input
+                  type="number"
+                  required
+                  min={1}
+                  max={100000}
+                  value={product.target_group_size}
+                  onChange={(e) =>
+                    setProduct({
+                      ...product,
+                      target_group_size: Number(e.target.value),
+                    })
+                  }
+                />
+              </div>
+              <div>
+                <Label>Image URL</Label>
+                <Input
+                  value={product.image_url || ""}
+                  onChange={(e) =>
+                    setProduct({ ...product, image_url: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <Label>Description</Label>
+                <textarea
+                  className="mt-1 w-full rounded-md border bg-card p-2 text-sm"
+                  rows={3}
+                  value={product.description || ""}
+                  onChange={(e) =>
+                    setProduct({ ...product, description: e.target.value })
+                  }
+                />
+              </div>
+              <Button type="submit" disabled={saving} className="w-full">
+                {saving ? "Saving…" : "Save product"}
+              </Button>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, memo } from "react";
 import { Users, Shield, Lock, BadgeCheck, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -52,9 +53,7 @@ function ProductCardComponent({
           <div>
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-lg font-bold text-foreground sm:text-xl">
-                  {product.name}
-                </h3>
+                <Link href={`/groups/${product.id}`} className="text-lg font-bold text-foreground hover:underline sm:text-xl">{product.name}</Link>
                 {product.brand && (
                   <p className="text-sm text-foreground/50">{product.brand}</p>
                 )}
@@ -65,11 +64,11 @@ function ProductCardComponent({
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-1.5 rounded-full bg-foreground/5 px-3 py-1 text-xs font-medium text-foreground/70">
                 <Users className="h-3.5 w-3.5" />
-                Target: {product.target_group_size} members
+                Group target: {product.target_group_size}
               </div>
               <div className="flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
                 <Users className="h-3.5 w-3.5" />
-                {memberCount} joined
+                {memberCount} interested
               </div>
             </div>
 
@@ -106,13 +105,14 @@ function ProductCardComponent({
           </div>
 
           {/* CTA */}
-          <div className="mt-4">
+          <div className="mt-4 flex flex-wrap gap-2">
             <Button
               onClick={() => setShowIntent(true)}
               className="rounded-full border-2 border-foreground bg-foreground px-6 text-sm font-semibold text-background hover:bg-background hover:text-foreground"
             >
               Team up to buy
             </Button>
+            <Button asChild variant="outline" className="rounded-full"><Link href={`/groups/${product.id}`}>View details</Link></Button>
           </div>
         </div>
       </div>

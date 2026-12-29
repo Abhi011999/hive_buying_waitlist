@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient, getSessionUser } from "@/lib/supabase/server";
+import { isAdminEmail } from "@/lib/admin";
 import Header from "@/components/header";
 import Link from "next/link";
 import { Users, Calendar, MessageSquare, TrendingUp, ChevronRight, Settings, HelpCircle, LogOut } from "lucide-react";
@@ -32,14 +33,8 @@ export default async function ProfilePage() {
     .select("*", { count: "exact", head: true })
     .eq("user_id", user.id);
 
-  // Get first joined date
-  const { data: firstGroup } = await supabase
-    .from("group_members")
-    .select("joined_at")
-    .eq("user_id", user.id)
-    .order("joined_at", { ascending: true })
-    .limit(1)
-    .single();
+  const { data: groupUpdates } = await supabase.rpc("hive_notifications");
+  const groupsAtTarget = Array.isArray(groupUpdates) ? groupUpdates.filter((group) => group.status === "target_reached").length : "—";
 
   const memberSince = user.created_at
     ? new Date(user.created_at).toLocaleDateString("en-IN", {
@@ -79,15 +74,17 @@ export default async function ProfilePage() {
       color: "bg-green-50 text-green-600",
     },
     {
-      label: "Savings Unlocked",
-      value: groupsJoined ? `${(groupsJoined || 0) * 5}%` : "0%",
+      label: "Targets reached",
+      value: groupsAtTarget,
       icon: TrendingUp,
       color: "bg-amber-50 text-amber-600",
-      subtitle: "avg. discount",
+      subtitle: "",
     },
   ];
 
   const menuItems = [
+    ...(isAdminEmail(user.email) ? [{ label: "Admin dashboard", href: "/admin", icon: Settings }] : []),
+    { label: "Notifications", href: "/notifications", icon: MessageSquare },
     { label: "My Groups", href: "/groups", icon: Users },
     { label: "Support", href: "/support", icon: HelpCircle },
   ];

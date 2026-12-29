@@ -217,7 +217,7 @@ export function BrandGallery() {
           className="text-center mb-12"
         >
           <h2 className="text-4xl sm:text-5xl font-semibold mb-3">
-            Partnered With India's Most Trusted Brands
+            Partnered With India&apos;s Most Trusted Brands
           </h2>
         </motion.div>
 

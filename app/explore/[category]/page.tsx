@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import Header from "@/components/header";
 import { Breadcrumb } from "@/components/breadcrumb";
-import { ProductCard } from "@/components/product-card";
+import { ProductDiscovery } from "@/components/product-discovery";
 import { HOME_APPLIANCES_SUBCATEGORIES } from "@/lib/constants";
 import { Tv, Wind, Refrigerator, WashingMachine, Home as HomeIcon } from "lucide-react";
 
@@ -72,11 +72,12 @@ export default async function CategoryPage({
   // Get member counts and product images
   const productIds = products?.map((p) => p.id) || [];
   const countMap: Record<string, number> = {};
+  const closest: Record<string, number> = {};
   const imagesMap: Record<string, ProductImage[]> = {};
   
   if (productIds.length > 0) {
     const [memberCountsResult, imagesResult] = await Promise.all([
-      supabase.rpc('get_member_counts', {
+      supabase.rpc('hive_product_counts', {
         product_ids: productIds,
       }),
       supabase
@@ -88,6 +89,7 @@ export default async function CategoryPage({
 
     memberCountsResult.data?.forEach((item: any) => {
       countMap[item.product_id] = Number(item.member_count);
+      closest[item.product_id] = Number(item.closest_count);
     });
 
     imagesResult.data?.forEach((img: any) => {
@@ -176,24 +178,7 @@ export default async function CategoryPage({
           </div>
         )}
 
-        <div className="flex flex-col gap-5">
-          {products?.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              memberCount={countMap[product.id] || 0}
-              images={imagesMap[product.id] || []}
-            />
-          ))}
-
-          {(!products || products.length === 0) && (
-            <div className="rounded-2xl border-2 border-dashed border-foreground/10 py-16 text-center">
-              <p className="text-lg text-foreground/40">
-                No products available yet in this category.
-              </p>
-            </div>
-          )}
-        </div>
+        <ProductDiscovery products={products || []} counts={countMap} closest={closest} images={imagesMap} />
       </div>
     </main>
   );

@@ -43,7 +43,7 @@ export const ReCaptcha = forwardRef<ReCaptchaRef, ReCaptchaProps>(
       }
 
       const loadRecaptcha = () => {
-        if (containerRef.current && window.grecaptcha && window.grecaptcha.render) {
+        if (containerRef.current && typeof window.grecaptcha?.render === "function") {
           try {
             widgetIdRef.current = window.grecaptcha.render(containerRef.current, {
               sitekey: siteKey,
@@ -59,12 +59,12 @@ export const ReCaptcha = forwardRef<ReCaptchaRef, ReCaptchaProps>(
         }
       };
 
-      if (window.grecaptcha && window.grecaptcha.render) {
+      if (typeof window.grecaptcha?.render === "function") {
         loadRecaptcha();
       } else {
         // Wait for the grecaptcha script to load
         const interval = setInterval(() => {
-          if (window.grecaptcha && window.grecaptcha.render) {
+          if (typeof window.grecaptcha?.render === "function") {
             loadRecaptcha();
             clearInterval(interval);
           }
