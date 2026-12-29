@@ -24,11 +24,15 @@ import {
   type GroupStatus,
   type Timeline,
 } from "@/lib/groups";
+import { AccountAvatar } from "./account-avatar";
 import type { Group } from "./dashboard";
 
 type Chat = {
   id: string;
   author: string;
+  user_id?: string;
+  email?: string | null;
+  avatar_url?: string | null;
   content: string;
   created_at: string;
   removed_at: string | null;
@@ -36,6 +40,9 @@ type Chat = {
 type Member = {
   user_id: string;
   name: string;
+  email?: string | null;
+  avatar_url?: string | null;
+  phone?: string | null;
   joined_at: string;
   buying_timeline: Timeline;
   city: string;
@@ -273,7 +280,8 @@ export function GroupPanel({
                     day.format(new Date(previous.created_at));
                 const start =
                   divider ||
-                  previous.author !== m.author ||
+                  (previous.user_id || previous.author) !==
+                    (m.user_id || m.author) ||
                   stamp.valueOf() - Date.parse(previous.created_at) > 300000;
                 return (
                   <div key={m.id}>
@@ -288,16 +296,25 @@ export function GroupPanel({
                       className={`group flex items-end gap-2 ${start ? "mt-4" : "mt-1"}`}>
                       <div className="w-8 shrink-0 self-start">
                         {start && (
-                          <span className="grid h-8 w-8 place-items-center rounded-full bg-teal-300/10 font-semibold uppercase text-teal-200">
-                            {m.author.slice(0, 1)}
-                          </span>
+                          <AccountAvatar
+                            name={m.author}
+                            url={m.avatar_url}
+                            small
+                          />
                         )}
                       </div>
                       <div className="min-w-0 max-w-[75%] rounded-2xl rounded-tl-sm bg-[#2a393f] px-3.5 py-2">
                         {start && (
-                          <p className="mb-1 break-words text-xs font-semibold text-amber-200">
-                            {m.author}
-                          </p>
+                          <div className="mb-1">
+                            <p className="break-words text-xs font-semibold text-amber-200">
+                              {m.author}
+                            </p>
+                            {m.email && m.email !== m.author && (
+                              <p className="break-all text-xs text-white/70">
+                                {m.email}
+                              </p>
+                            )}
+                          </div>
                         )}
                         <p
                           className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${m.removed_at ? "text-white/50 line-through" : ""}`}>
@@ -357,13 +374,21 @@ export function GroupPanel({
               <p className="py-5">No current members</p>
             )}
             {members.map((m) => (
-              <div key={m.user_id} className="border-b border-white/10 py-4">
-                <p className="break-words font-semibold">{m.name}</p>
-                <p className="mt-1 text-xs text-white/60">
-                  {TIMELINES[m.buying_timeline]} · {m.city || "Any city"} ·{" "}
-                  {countryName(m.country)} · Joined{" "}
-                  {day.format(new Date(m.joined_at))}
-                </p>
+              <div
+                key={m.user_id}
+                className="flex items-start gap-3 border-b border-white/10 py-4">
+                <AccountAvatar name={m.name} url={m.avatar_url} />
+                <div className="min-w-0">
+                  <p className="break-words font-semibold">{m.name}</p>
+                  <p className="break-all text-xs text-white/75">
+                    {m.email || m.phone || "Email unavailable"}
+                  </p>
+                  <p className="mt-1 text-xs text-white/60">
+                    {TIMELINES[m.buying_timeline]} · {m.city || "Any city"} ·{" "}
+                    {countryName(m.country)} · Joined{" "}
+                    {day.format(new Date(m.joined_at))}
+                  </p>
+                </div>
               </div>
             ))}
           </div>

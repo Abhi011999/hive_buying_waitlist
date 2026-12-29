@@ -21,6 +21,7 @@ import {
   GroupStatus,
   Timeline,
 } from "@/lib/groups";
+import { AccountAvatar } from "./account-avatar";
 import { GroupPanel } from "./group-panel";
 import { AdminCatalogue } from "./catalogue";
 export type Group = {
@@ -51,6 +52,8 @@ type Snapshot = {
   recent_users: {
     id: string;
     email: string | null;
+    name?: string;
+    avatar_url?: string | null;
     phone: string | null;
     created_at: string;
     country: string;
@@ -647,7 +650,22 @@ export default function AdminDashboard({
                 <tbody>
                   {data?.recent_users.map((u) => (
                     <tr key={u.id} className="border-b border-white/5">
-                      <td className="p-4">{u.email || u.phone || "User"}</td>
+                      <td className="p-4">
+                        <div className="flex items-center gap-3">
+                          <AccountAvatar
+                            name={u.name || u.email || u.phone || "User"}
+                            url={u.avatar_url}
+                          />
+                          <div className="min-w-0">
+                            <p className="break-words font-semibold">
+                              {u.name || "User"}
+                            </p>
+                            <p className="break-all text-xs text-white/75">
+                              {u.email || u.phone || "Email unavailable"}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
                       <td className="p-4">{countryName(u.country)}</td>
                       <td className="p-4">
                         {locationsFailed ? (
