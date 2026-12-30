@@ -19,8 +19,8 @@ export function BottomNav() {
 
   if (pathname.startsWith("/admin")) return null;
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-black/10 bg-white/80 backdrop-blur-xl sm:hidden">
-      <div className="flex items-center justify-around py-2">
+    <nav className="hive-header fixed bottom-0 left-0 right-0 z-50 border-t border-border lg:hidden">
+      <div className="flex items-center justify-around px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
         {navItems.map((item) => {
           const isActive = item.exact
             ? pathname === item.href
@@ -31,12 +31,17 @@ export function BottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              className={`relative flex flex-col items-center gap-0.5 px-3 py-1 transition ${
-                isActive ? "text-black" : "text-black/50"
-              }`}
-            >
-              <div className="relative">
-                <Icon className={`h-5 w-5 ${isActive ? "fill-black/10" : ""}`} />
+              aria-current={isActive ? "page" : undefined}
+              className={`relative flex flex-col items-center gap-1 rounded-xl px-2 py-1.5 transition ${
+                isActive
+                  ? "font-semibold text-honey-ink"
+                  : "text-muted-foreground"
+              }`}>
+              <div
+                className={`relative grid h-8 w-12 place-items-center rounded-xl ${isActive ? "neo-gold" : ""}`}>
+                <Icon
+                  className={`h-5 w-5 ${isActive ? "fill-honey-ink/10" : ""}`}
+                />
                 {item.showBadge && totalUnread > 0 && (
                   <span className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
                     {totalUnread > 99 ? "99+" : totalUnread}

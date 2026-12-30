@@ -90,9 +90,9 @@ export default async function GroupPage({
   const cat = product.categories as any;
 
   return (
-    <main className="min-h-screen bg-background pb-20 sm:pb-0">
+    <main className="min-h-screen bg-background pb-20 lg:pb-0">
       <Header />
-      <div className="mx-auto max-w-3xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
+      <div className="mx-auto max-w-4xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
         <Breadcrumb
           items={[
             { label: "Explore", href: "/explore" },
@@ -102,9 +102,9 @@ export default async function GroupPage({
         />
 
         {/* Product header card */}
-        <div className="mt-4 flex flex-col gap-4 rounded-2xl border-2 border-border bg-card p-5 sm:flex-row sm:p-6">
+        <div className="neo-surface mt-5 flex flex-col gap-5 rounded-[1.5rem] p-4 sm:flex-row sm:p-6">
           {/* Image Slider */}
-          <div className="h-56 sm:h-auto sm:min-h-[200px] sm:w-56">
+          <div className="neo-inset h-52 shrink-0 overflow-hidden rounded-2xl p-2 sm:h-64 sm:w-64">
             <ProductImageSlider
               images={productImages}
               productName={product.name}
@@ -113,22 +113,22 @@ export default async function GroupPage({
           </div>
 
           {/* Info */}
-          <div className="flex flex-1 flex-col justify-between">
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
             <div>
-              <h1 className="text-2xl font-bold text-foreground">
+              <h1 className="text-3xl font-semibold tracking-tight text-foreground">
                 {product.name}
               </h1>
               {product.brand && (
-                <p className="text-sm text-foreground/50">{product.brand}</p>
+                <p className="text-sm text-muted-foreground">{product.brand}</p>
               )}
               {product.description && (
-                <p className="mt-2 text-sm text-foreground/60">
+                <p className="mt-2 text-sm text-muted-foreground">
                   {product.description}
                 </p>
               )}
 
               {product.discount_label && (
-                <div className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-amber-700">
+                <div className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-honey-ink">
                   <Tag className="h-4 w-4" />
                   {product.discount_label}
                 </div>
@@ -137,11 +137,11 @@ export default async function GroupPage({
 
             {/* Stats */}
             <div className="mt-3 flex flex-wrap gap-3">
-              <div className="flex items-center gap-1.5 rounded-full bg-accent/30 px-3 py-1 text-xs font-medium text-foreground/70">
+              <div className="flex items-center gap-1.5 rounded-full bg-accent/30 px-3 py-1 text-xs font-medium text-foreground/85">
                 <Target className="h-3.5 w-3.5" />
                 Target: {product.target_group_size}
               </div>
-              <div className="flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
+              <div className="flex items-center gap-1.5 rounded-full bg-emerald-100/70 px-3 py-1 text-xs font-medium text-green-700">
                 <Users className="h-3.5 w-3.5" />
                 {memberCount || 0} interested
               </div>
@@ -149,15 +149,15 @@ export default async function GroupPage({
 
             {/* Trust badges */}
             <div className="mt-3 flex items-center gap-3">
-              <div className="flex items-center gap-1 text-xs text-foreground/40">
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Shield className="h-3.5 w-3.5" />
                 Verified
               </div>
-              <div className="flex items-center gap-1 text-xs text-foreground/40">
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Lock className="h-3.5 w-3.5" />
                 Secure
               </div>
-              <div className="flex items-center gap-1 text-xs text-foreground/40">
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <BadgeCheck className="h-3.5 w-3.5" />
                 Trusted
               </div>
@@ -166,8 +166,8 @@ export default async function GroupPage({
         </div>
 
         {/* Social proof */}
-        <div className="mt-6 rounded-xl bg-green-50 px-5 py-3 text-center">
-          <p className="text-sm font-medium text-green-800">
+        <div className="neo-inset mt-6 rounded-xl px-5 py-3 text-center">
+          <p className="text-sm font-medium text-honey-ink">
             {memberCount && memberCount > 0
               ? `${memberCount} ${memberCount === 1 ? "person is" : "people are"} interested in buying this product`
               : "Be the first to join this buying group!"}

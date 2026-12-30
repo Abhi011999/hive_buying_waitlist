@@ -1,11 +1,9 @@
 "use client";
 
 import { useRef } from "react";
-import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 const products = [
   {
@@ -92,249 +90,111 @@ const products = [
 
 export function PopularProducts() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-  const scroll = (direction: 'left' | 'right') => {
-    if (scrollContainerRef.current) {
-      const scrollAmount = 400;
-      const newScrollLeft = scrollContainerRef.current.scrollLeft + 
-        (direction === 'left' ? -scrollAmount : scrollAmount);
-      
-      scrollContainerRef.current.scrollTo({
-        left: newScrollLeft,
-        behavior: 'smooth'
-      });
-    }
-  };
+  function scroll(direction: number) {
+    scrollContainerRef.current?.scrollBy({
+      left: direction * 300,
+      behavior: "smooth",
+    });
+  }
 
   return (
-    <section className="py-16 px-4">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-12"
-        >
-          <h2 className="text-4xl sm:text-5xl font-semibold mb-3">
+    <section className="mx-auto w-full max-w-[1320px] px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             Most Bought Together
           </h2>
-          <p className="text-muted-foreground text-base sm:text-lg">
+          <p className="mt-2 text-sm text-muted-foreground sm:text-base">
             Top products people are buying together right now.
           </p>
-        </motion.div>
-
-        {/* Grid - Vertical on mobile, Horizontal on desktop */}
-        <div className="relative">
-          {/* Mobile: Vertical Stack */}
-          <div className="flex flex-col gap-6 px-4 sm:hidden">
-            {products.map((product, index) => (
-              <motion.div
-                key={product.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="w-full max-w-sm mx-auto"
-              >
-                {/* Product Card */}
-                <Link 
-                  href={`/explore/${product.slug}`}
-                  className="block w-full bg-card border-2 border-border rounded-3xl overflow-hidden hover:shadow-xl transition-all group cursor-pointer"
-                >
-                  {/* Image Section */}
-                  <div className="relative h-48 bg-accent/10 border-2 border-border rounded-2xl m-4 overflow-hidden">
-                    {product.hasImage ? (
-                      <Image
-                        src={product.image}
-                        alt={product.name}
-                        fill
-                        className={`${product.fillContainer ? 'object-cover group-hover:scale-110' : 'object-contain'} ${product.scale || ''} ${product.hoverScale || ''} transition-transform`}
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <span className="text-6xl group-hover:scale-110 transition-transform">📦</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Content Section */}
-                  <div className="px-6 pb-6 space-y-4">
-                    {/* Brand Description */}
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-foreground/80">
-                        {product.description}
-                      </p>
-                      <p className="text-xs text-foreground/70">
-                        Choose from {product.brandCount} top brands
-                      </p>
-                    </div>
-
-                    {/* Active Groups */}
-                    <div className="space-y-2">
-                      <p className="text-sm font-semibold text-foreground">
-                        Active groups: {product.activeGroups}
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {product.categories.map((category, idx) => (
-                          <span
-                            key={idx}
-                            className="text-xs px-2 py-0.5 bg-accent/30 border border-border rounded"
-                          >
-                            {category}
-                          </span>
-                        ))}
-                        <p className="text-xs text-foreground/70">
-                          Bought together: {product.boughtTogether}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Group Info */}
-                    <div className="pt-2 border-t border-foreground/20 space-y-3">
-                      <p className="text-sm font-bold text-foreground">
-                        {product.name} Group
-                      </p>
-                      <Button
-                        asChild
-                        variant="outline"
-                        size="sm"
-                        className="font-medium w-fit border-foreground hover:bg-foreground hover:text-background text-xs px-3 py-1"
-                      >
-                        <span>Explore</span>
-                      </Button>
-                    </div>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Desktop: Horizontal Scroll with Navigation Arrows */}
-          <div className="hidden sm:block">
-            {/* Scroll Container */}
-            <div ref={scrollContainerRef} className="overflow-x-auto pb-4 custom-scrollbar">
-              <div className="flex gap-6 px-4 min-w-max">
-              {products.map((product, index) => (
-                <motion.div
-                  key={product.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="w-80"
-                >
-                  {/* Product Card */}
-                  <Link 
-                    href={`/explore/${product.slug}`}
-                    className="block w-full bg-card border-2 border-border rounded-3xl overflow-hidden hover:shadow-xl transition-all group cursor-pointer"
-                  >
-                    {/* Image Section */}
-                    <div className="relative h-52 bg-accent/10 border-2 border-border rounded-2xl m-4 overflow-hidden">
-                      {product.hasImage ? (
-                        <Image
-                          src={product.image}
-                          alt={product.name}
-                          fill
-                          className={`${product.fillContainer ? 'object-cover group-hover:scale-110' : 'object-contain'} ${product.scale || ''} ${product.hoverScale || ''} transition-transform`}
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <span className="text-6xl group-hover:scale-110 transition-transform">📦</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Content Section */}
-                    <div className="px-6 pb-6 space-y-4">
-                      {/* Brand Description */}
-                      <div className="space-y-1">
-                        <p className="text-sm font-medium text-foreground/80">
-                          {product.description}
-                        </p>
-                        <p className="text-xs text-foreground/70">
-                          Choose from {product.brandCount} top brands
-                        </p>
-                      </div>
-
-                      {/* Active Groups */}
-                      <div className="space-y-2">
-                        <p className="text-sm font-semibold text-foreground">
-                          Active groups: {product.activeGroups}
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {product.categories.map((category, idx) => (
-                            <span
-                              key={idx}
-                              className="text-xs px-2 py-0.5 bg-card/60 border border-foreground/20 rounded"
-                            >
-                              {category}
-                            </span>
-                          ))}
-                          <p className="text-xs text-foreground/70">
-                            Bought together: {product.boughtTogether}
-                          </p>
-                        </div>
-                      </div>
-
-                    {/* Group Info */}
-                    <div className="pt-2 border-t border-foreground/20 space-y-3">
-                      <p className="text-sm font-bold text-foreground">
-                        {product.name} Group
-                      </p>
-                      <Button
-                        asChild
-                        variant="outline"
-                        size="sm"
-                        className="font-medium w-fit border-foreground hover:bg-foreground hover:text-background text-xs px-3 py-1"
-                      >
-                        <span>Explore</span>
-                      </Button>
-                    </div>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-            </div>
-            </div>
-
-            {/* Navigation Arrows - Bottom Right */}
-            <div className="flex items-center justify-end gap-4 mt-6 px-4">
-              <button
-                onClick={() => scroll('left')}
-                className="bg-card border-2 border-foreground rounded-full p-2 shadow-lg hover:bg-muted transition-all"
-                aria-label="Scroll left"
-              >
-                <ChevronLeft className="w-6 h-6" />
-              </button>
-              <button
-                onClick={() => scroll('right')}
-                className="bg-card border-2 border-foreground rounded-full p-2 shadow-lg hover:bg-muted transition-all"
-                aria-label="Scroll right"
-              >
-                <ChevronRight className="w-6 h-6" />
-              </button>
-            </div>
-          </div>
         </div>
-
-        {/* Explore Button */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="flex justify-center mt-10"
-        >
+        <div className="flex gap-2 xl:hidden">
+          <button
+            onClick={() => scroll(-1)}
+            className="neo-control grid h-10 w-10 place-items-center rounded-full"
+            aria-label="Scroll categories left">
+            <ChevronLeft size={19} />
+          </button>
+          <button
+            onClick={() => scroll(1)}
+            className="neo-control grid h-10 w-10 place-items-center rounded-full"
+            aria-label="Scroll categories right">
+            <ChevronRight size={19} />
+          </button>
+        </div>
+      </div>
+      <div
+        ref={scrollContainerRef}
+        className="custom-scrollbar -mx-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-3 pb-6 pt-3 xl:mx-0 xl:grid xl:grid-cols-5 xl:overflow-visible xl:px-0">
+        {products.map((product) => (
           <Link
-            href="/explore"
-            className="inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-foreground px-8 py-3 text-base font-semibold text-background transition hover:bg-background hover:text-foreground"
-          >
-            Explore All Categories
-            <ChevronRight className="w-5 h-5" />
+            key={product.id}
+            href={`/explore/${product.slug}`}
+            className="neo-surface group relative flex w-[258px] shrink-0 snap-start flex-col rounded-[1.6rem] p-3 transition hover:-translate-y-0.5 xl:w-auto">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[1.1rem] bg-secondary">
+              <Image
+                src={product.image}
+                alt={product.name}
+                fill
+                sizes="(max-width: 1280px) 258px, 224px"
+                className="object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+            </div>
+            <div className="flex flex-1 flex-col px-2 pb-2 pt-4">
+              <p className="text-lg font-semibold leading-tight">
+                {product.name} Group
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {product.description}
+              </p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Choose from {product.brandCount} top brands
+              </p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {product.categories.map((category) => (
+                  <span
+                    key={category}
+                    className="rounded-md bg-secondary px-2 py-1 text-[11px] font-medium">
+                    {category}
+                  </span>
+                ))}
+              </div>
+              <div className="neo-inset mt-4 grid grid-cols-2 gap-2 rounded-xl p-2.5">
+                <div>
+                  <p className="text-xl font-semibold tabular-nums leading-none text-honey-ink">
+                    {product.activeGroups}
+                  </p>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Active groups
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xl font-semibold tabular-nums leading-none">
+                    {product.boughtTogether}
+                  </p>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Bought together
+                  </p>
+                </div>
+              </div>
+              <span className="mt-4 flex items-center justify-between gap-2 text-sm font-semibold text-honey-ink">
+                Explore{" "}
+                <ChevronRight
+                  size={17}
+                  className="transition-transform group-hover:translate-x-1"
+                />
+              </span>
+            </div>
           </Link>
-        </motion.div>
+        ))}
+      </div>
+      <div className="mt-5 flex justify-center">
+        <Link
+          href="/explore"
+          className="neo-gold inline-flex min-h-12 items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold">
+          Explore All Categories <ChevronRight size={18} />
+        </Link>
       </div>
     </section>
   );
 }
-

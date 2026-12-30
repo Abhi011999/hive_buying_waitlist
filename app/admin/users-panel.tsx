@@ -124,22 +124,22 @@ export function AdminUsers({
   }, [query, offset, retry, refreshToken]);
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#1e292e]">
+    <section className="neo-surface overflow-hidden rounded-[1.5rem]">
       <div className="flex flex-wrap items-center justify-between gap-3 p-5">
         <div>
           <h2 className="font-semibold">
             All accounts{" "}
             {result && (
-              <span className="ml-1 text-amber-200">{result.total}</span>
+              <span className="ml-1 text-honey-ink">{result.total}</span>
             )}
           </h2>
-          <p className="mt-1 text-xs text-white/55">
+          <p className="mt-1 text-xs text-muted-foreground">
             Select an account to see buying groups, messages and recent product
             activity.
           </p>
         </div>
-        <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#192328] px-3 py-2">
-          <Search size={16} className="text-white/50" />
+        <label className="neo-inset flex items-center gap-2 rounded-xl px-3 py-2">
+          <Search size={16} className="text-muted-foreground" />
           <input
             aria-label="Search accounts"
             placeholder="Search name or email"
@@ -156,46 +156,46 @@ export function AdminUsers({
       {failed && (
         <button
           onClick={() => setRetry((n) => n + 1)}
-          className="p-5 text-rose-300">
+          className="p-5 text-rose-700">
           Could not load accounts. Retry.
         </button>
       )}
       {loading && (
-        <p role="status" className="px-5 pb-3 text-xs text-white/55">
+        <p role="status" className="px-5 pb-3 text-xs text-muted-foreground">
           Loading accounts…
         </p>
       )}
       {!failed && result && (
         <>
-          <div className="divide-y divide-white/10 border-t border-white/10">
+          <div className="divide-y divide-border border-t border-border">
             {result.users.map((account) => (
               <button
                 key={account.id}
                 onClick={() => setSelected(account)}
-                className="grid w-full grid-cols-[1fr_auto] items-center gap-3 px-4 py-4 text-left transition hover:bg-white/5 sm:px-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+                className="grid w-full grid-cols-1 items-center gap-3 px-4 py-4 text-left transition hover:bg-secondary/60 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
                 <div className="flex min-w-0 items-center gap-3">
                   <AccountAvatar name={account.name} url={account.avatar_url} />
                   <div className="min-w-0">
                     <p className="break-words font-semibold">{account.name}</p>
-                    <p className="break-all text-xs text-white/65">
+                    <p className="break-all text-xs text-muted-foreground">
                       {account.email || account.phone || "Email unavailable"}
                     </p>
-                    <p className="mt-1 text-[11px] text-white/50">
+                    <p className="mt-1 text-[11px] text-muted-foreground">
                       Joined {date(account.created_at)}
                     </p>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2 text-xs text-white/70 lg:flex-col">
+                <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-foreground/85 lg:flex-col">
                   <span className="flex items-center gap-1">
-                    <Users size={15} className="text-amber-200" />{" "}
+                    <Users size={15} className="text-honey-ink" />{" "}
                     {account.groups} current groups
                   </span>
                   <span className="flex items-center gap-1">
-                    <MessageSquare size={15} className="text-amber-200" />{" "}
+                    <MessageSquare size={15} className="text-honey-ink" />{" "}
                     {account.messages} messages
                   </span>
                 </div>
-                <div className="col-span-2 text-xs text-white/55 lg:col-span-1">
+                <div className="text-xs text-muted-foreground sm:col-span-2 lg:col-span-1">
                   <p>Signup: {countryName(account.country)}</p>
                   <p>
                     Latest:{" "}
@@ -213,17 +213,17 @@ export function AdminUsers({
                 </div>
                 <ChevronRight
                   size={18}
-                  className="hidden text-amber-300 lg:block"
+                  className="hidden text-honey-ink lg:block"
                 />
               </button>
             ))}
             {!result.users.length && !loading && (
-              <p className="p-8 text-center text-sm text-white/55">
+              <p className="p-8 text-center text-sm text-muted-foreground">
                 No matching accounts.
               </p>
             )}
           </div>
-          <div className="flex items-center justify-between border-t border-white/10 p-4 text-xs text-white/65">
+          <div className="flex items-center justify-between border-t border-border p-4 text-xs text-muted-foreground">
             <span>
               {result.total ? offset + 1 : 0}–
               {Math.min(offset + pageSize, result.total)} of {result.total}
@@ -233,14 +233,14 @@ export function AdminUsers({
                 aria-label="Previous accounts"
                 disabled={loading || offset === 0}
                 onClick={() => setOffset((n) => Math.max(0, n - pageSize))}
-                className="rounded-lg border border-white/10 p-2 disabled:opacity-35">
+                className="rounded-lg border border-border p-2 disabled:opacity-35">
                 <ChevronLeft size={16} />
               </button>
               <button
                 aria-label="Next accounts"
                 disabled={loading || offset + pageSize >= result.total}
                 onClick={() => setOffset((n) => n + pageSize)}
-                className="rounded-lg border border-white/10 p-2 disabled:opacity-35">
+                className="rounded-lg border border-border p-2 disabled:opacity-35">
                 <ChevronRight size={16} />
               </button>
             </div>
@@ -300,13 +300,13 @@ function AccountHistory({
       onOpenChange={(open) => {
         if (!open) close();
       }}>
-      <DialogContent className="max-h-[88dvh] w-[96vw] max-w-3xl overflow-y-auto rounded-2xl border-white/10 bg-[#182125] p-5 text-white sm:p-6">
+      <DialogContent className="max-h-[88dvh] w-[96vw] max-w-3xl overflow-y-auto rounded-2xl border-border bg-background p-5 text-foreground sm:p-6">
         <DialogHeader className="pr-7 text-left">
           <div className="flex items-center gap-3">
             <AccountAvatar name={account.name} url={account.avatar_url} />
             <div className="min-w-0">
               <DialogTitle className="break-words">{account.name}</DialogTitle>
-              <DialogDescription className="break-all text-white/65">
+              <DialogDescription className="break-all text-muted-foreground">
                 {account.email || account.phone || "Email unavailable"}
               </DialogDescription>
             </div>
@@ -318,42 +318,42 @@ function AccountHistory({
             ["Total groups with activity", history?.groups.length ?? "—"],
             ["Messages sent", account.messages],
           ].map(([label, value]) => (
-            <div
-              key={label}
-              className="rounded-xl border border-white/10 bg-[#222e33] p-3">
-              <p className="text-xs text-white/55">{label}</p>
+            <div key={label} className="neo-control rounded-xl p-3">
+              <p className="text-xs text-muted-foreground">{label}</p>
               <p className="mt-1 text-2xl font-semibold">{value}</p>
             </div>
           ))}
         </div>
-        <p className="text-xs text-white/60">
+        <p className="text-xs text-muted-foreground">
           Account created {date(account.created_at)} · Last sign-in{" "}
           {date(account.last_sign_in_at)}
         </p>
         {failed && (
           <button
             onClick={() => setRetry((n) => n + 1)}
-            className="text-sm text-rose-300">
+            className="text-sm text-rose-700">
             Could not load activity. Retry.
           </button>
         )}
         {!history && !failed && (
-          <p className="text-sm text-white/60">Loading account activity…</p>
+          <p className="text-sm text-muted-foreground">
+            Loading account activity…
+          </p>
         )}
         {history && (
           <>
             <section>
               <h3 className="mb-3 font-semibold">Group history</h3>
-              <div className="divide-y divide-white/10 rounded-xl border border-white/10">
+              <div className="divide-y divide-border rounded-xl border border-border">
                 {history.groups.map((g) => (
                   <button
                     key={g.id}
                     onClick={() => openGroup(g.id)}
-                    className="flex w-full items-center gap-2 p-3 text-left hover:bg-white/5">
+                    className="flex w-full items-center gap-2 p-3 text-left hover:bg-secondary/60">
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">
                         {g.product}{" "}
-                        <span className="ml-2 text-xs font-normal text-amber-200">
+                        <span className="ml-2 text-xs font-normal text-honey-ink">
                           {g.active
                             ? "Current member"
                             : g.joined_at
@@ -361,23 +361,23 @@ function AccountHistory({
                               : "Chat participant"}
                         </span>
                       </p>
-                      <p className="mt-1 text-xs text-white/60">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         {GROUP_STATUSES[g.status]} ·{" "}
                         {TIMELINES[g.buying_timeline || g.timeline]} ·{" "}
                         {g.member_city || g.city || countryName(g.country)}
                       </p>
-                      <p className="mt-1 text-xs text-white/60">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         {g.joined_at
                           ? `Last joined ${date(g.joined_at)} · ${g.joins || 1} joins · `
                           : ""}
                         {g.messages} messages · {g.id.slice(0, 8)}
                       </p>
                     </div>
-                    <ChevronRight size={16} className="text-amber-300" />
+                    <ChevronRight size={16} className="text-honey-ink" />
                   </button>
                 ))}
                 {!history.groups.length && (
-                  <p className="p-4 text-sm text-white/55">
+                  <p className="p-4 text-sm text-muted-foreground">
                     No recorded group activity.
                   </p>
                 )}
@@ -385,18 +385,18 @@ function AccountHistory({
             </section>
             <section>
               <h3 className="mb-1 font-semibold">Product interactions</h3>
-              <p className="mb-3 text-xs text-white/55">
+              <p className="mb-3 text-xs text-muted-foreground">
                 Product views, join forms and selected purchase timelines
                 recorded from this update.
               </p>
-              <div className="divide-y divide-white/10 rounded-xl border border-white/10">
+              <div className="divide-y divide-border rounded-xl border border-border">
                 {history.interactions.map((item) => (
                   <div
                     key={`${item.product_id}-${item.action}-${item.detail}`}
                     className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
                     <div>
                       <p className="font-semibold">{item.product}</p>
-                      <p className="text-xs text-white/65">
+                      <p className="text-xs text-muted-foreground">
                         {item.action === "product_view"
                           ? "Viewed product"
                           : item.action === "join_opened"
@@ -405,13 +405,13 @@ function AccountHistory({
                         · {item.occurrences} recorded
                       </p>
                     </div>
-                    <span className="text-xs text-white/50">
+                    <span className="text-xs text-muted-foreground">
                       {date(item.last_at)}
                     </span>
                   </div>
                 ))}
                 {!history.interactions.length && (
-                  <p className="p-4 text-sm text-white/55">
+                  <p className="p-4 text-sm text-muted-foreground">
                     No recorded product interactions yet.
                   </p>
                 )}

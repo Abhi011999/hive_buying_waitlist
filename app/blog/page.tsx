@@ -48,7 +48,7 @@ export default function BlogIndexPage() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col bg-background pb-20 sm:pb-0">
+    <main className="flex min-h-screen flex-col bg-background pb-20 lg:pb-0">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -62,7 +62,7 @@ export default function BlogIndexPage() {
           <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
             The HiveBuying Blog
           </h1>
-          <p className="mt-3 text-base text-foreground/60 sm:text-lg">
+          <p className="mt-3 text-base text-muted-foreground sm:text-lg">
             Stories and insights on group buying, community buying, and how
             Indians are teaming up to buy smarter and pay less.
           </p>
@@ -71,20 +71,20 @@ export default function BlogIndexPage() {
         {/* Featured post */}
         <Link
           href={`/blog/${featured.slug}`}
-          className="group mt-10 block overflow-hidden rounded-2xl border-2 border-border bg-card p-6 transition hover:border-accent hover:shadow-lg sm:p-8"
+          className="group mt-10 block overflow-hidden rounded-[1.5rem] neo-surface p-6 transition hover:border-accent hover:shadow-lg sm:p-8"
         >
-          <span className="text-xs font-semibold uppercase tracking-wider text-foreground/40">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Featured
           </span>
           <h2 className="mt-3 text-2xl font-bold text-foreground transition group-hover:text-accent sm:text-3xl">
             {featured.title}
           </h2>
-          <p className="mt-3 text-foreground/60">{featured.excerpt}</p>
-          <div className="mt-5 flex items-center gap-3 text-sm text-foreground/40">
+          <p className="mt-3 text-muted-foreground">{featured.excerpt}</p>
+          <div className="mt-5 flex items-center gap-3 text-sm text-muted-foreground">
             <span>{formatDate(featured.date)}</span>
             <span aria-hidden>•</span>
             <span>{featured.readTime}</span>
-            <span className="ml-auto inline-flex items-center gap-1 font-medium text-foreground/70 transition group-hover:text-accent">
+            <span className="ml-auto inline-flex items-center gap-1 font-medium text-foreground/85 transition group-hover:text-accent">
               Read article
               <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
@@ -97,9 +97,9 @@ export default function BlogIndexPage() {
             <Link
               key={post.slug}
               href={`/blog/${post.slug}`}
-              className="group flex flex-col rounded-2xl border-2 border-border bg-card p-6 transition hover:border-accent hover:shadow-lg"
+              className="group flex flex-col rounded-[1.5rem] neo-surface p-6 transition hover:border-accent hover:shadow-lg"
             >
-              <div className="flex items-center gap-2 text-xs text-foreground/40">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span>{formatDate(post.date)}</span>
                 <span aria-hidden>•</span>
                 <span>{post.readTime}</span>
@@ -107,10 +107,10 @@ export default function BlogIndexPage() {
               <h3 className="mt-3 text-lg font-bold leading-snug text-foreground transition group-hover:text-accent">
                 {post.title}
               </h3>
-              <p className="mt-2 line-clamp-3 text-sm text-foreground/60">
+              <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">
                 {post.excerpt}
               </p>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-foreground/70 transition group-hover:text-accent">
+              <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-foreground/85 transition group-hover:text-accent">
                 Read article
                 <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </span>

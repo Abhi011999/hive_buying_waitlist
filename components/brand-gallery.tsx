@@ -207,16 +207,16 @@ export function BrandGallery() {
   const additionalPhotos = photos.slice(initialPhotoCount);
 
   return (
-    <section className="py-16 px-4">
+    <section className="mx-auto w-full max-w-[1320px] px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-12"
+          className="mb-7"
         >
-          <h2 className="text-4xl sm:text-5xl font-semibold mb-3">
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             Partnered With India&apos;s Most Trusted Brands
           </h2>
         </motion.div>
@@ -227,11 +227,12 @@ export function BrandGallery() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.2 }}
+          className="neo-surface overflow-hidden rounded-3xl p-3 sm:p-4"
         >
           <RowsPhotoAlbum
             photos={initialPhotos}
             targetRowHeight={100}
-            spacing={6}
+            spacing={10}
             rowConstraints={{ maxPhotos: 5 }}
           />
         </motion.div>
@@ -249,7 +250,7 @@ export function BrandGallery() {
               <RowsPhotoAlbum
                 photos={additionalPhotos}
                 targetRowHeight={100}
-                spacing={6}
+                spacing={10}
                 rowConstraints={{ maxPhotos: 5 }}
               />
             </motion.div>
@@ -268,7 +269,7 @@ export function BrandGallery() {
             >
               <button
                 onClick={() => setShowAll(true)}
-                className="px-6 py-2.5 border-2 border-primary rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors duration-200"
+                className="neo-control rounded-full px-6 py-3 text-sm font-semibold"
               >
                 View More
               </button>
@@ -284,7 +285,7 @@ export function BrandGallery() {
             >
               <button
                 onClick={() => setShowAll(false)}
-                className="px-6 py-2.5 border-2 border-primary rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors duration-200"
+                className="neo-control rounded-full px-6 py-3 text-sm font-semibold"
               >
                 View Less
               </button>

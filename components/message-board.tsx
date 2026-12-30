@@ -234,12 +234,12 @@ export function MessageBoard({
   }
   if (!isMember)
     return (
-      <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-foreground/60">
+      <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
         Join a buying group to participate in its discussion.
       </div>
     );
   return (
-    <div className="rounded-2xl border bg-card">
+    <div className="rounded-[1.5rem] neo-surface overflow-hidden">
       <div
         ref={list}
         onScroll={(event) => {
@@ -249,7 +249,7 @@ export function MessageBoard({
           setAtEnd(following.current);
         }}
         style={{ overflowAnchor: "none" }}
-        className="max-h-96 min-h-52 space-y-3 overflow-y-auto p-4">
+        className="custom-scrollbar max-h-96 min-h-52 space-y-3 overflow-y-auto p-4 sm:p-5">
         {more && (
           <button
             className="mx-auto block text-xs underline"
@@ -267,7 +267,7 @@ export function MessageBoard({
             Could not load discussion. Try again.
           </button>
         ) : !messages.length && !pending ? (
-          <p className="py-7 text-center text-sm text-foreground/50">
+          <p className="py-7 text-center text-sm text-muted-foreground">
             No messages yet. Say hello!
           </p>
         ) : (
@@ -276,10 +276,10 @@ export function MessageBoard({
             return (
               <div key={m.id} className={`flex ${own ? "justify-end" : ""}`}>
                 <div
-                  className={`max-w-[85%] break-words rounded-xl px-4 py-2 ${m.is_hive_leader ? "border border-amber-400/45 bg-amber-400/10" : own ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+                  className={`max-w-[85%] break-words rounded-xl px-4 py-2 ${m.is_hive_leader ? "border border-honey/45 bg-accent shadow-soft" : own ? "neo-gold" : "neo-control"}`}>
                   {m.is_hive_leader ? (
                     <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold">
-                      <BadgeCheck size={15} className="text-amber-500" />
+                      <BadgeCheck size={15} className="text-honey-ink" />
                       HiveBuying Group Leader
                     </p>
                   ) : (
@@ -309,7 +309,7 @@ export function MessageBoard({
       {canPost ? (
         <Composer send={send} sending={!!pending} />
       ) : (
-        <p className="border-t p-3 text-center text-xs text-foreground/60">
+        <p className="border-t p-3 text-center text-xs text-muted-foreground">
           This group&apos;s discussion is closed.
         </p>
       )}
@@ -328,7 +328,7 @@ function Composer({
   const [text, setText] = useState("");
   return (
     <form
-      className="flex gap-2 border-t p-3"
+      className="flex gap-2 border-t border-border bg-card p-3"
       onSubmit={async (event) => {
         event.preventDefault();
         if (!text.trim() || sending) return;

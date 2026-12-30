@@ -32,7 +32,7 @@ function GroupCardComponent({ membership, memberCount, lastMessage, group }: Gro
   return (
     <Link
       href={`/groups/${product.id}`}
-      className="relative flex items-center gap-4 rounded-2xl border-2 border-border p-4 transition hover:border-accent hover:shadow-md"
+      className="relative flex items-center gap-4 rounded-[1.5rem] neo-surface p-4 sm:p-5 transition hover:border-accent hover:shadow-md"
     >
       {/* Unread badge - positioned outside overflow container */}
       {unreadCount > 0 && (
@@ -42,7 +42,7 @@ function GroupCardComponent({ membership, memberCount, lastMessage, group }: Gro
       )}
 
       {/* Product image */}
-      <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl bg-accent/20">
+      <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl bg-accent/20">
         {product.image_url ? (
           <img
             loading="lazy" decoding="async" src={productImage(product.image_url)}
@@ -50,7 +50,7 @@ function GroupCardComponent({ membership, memberCount, lastMessage, group }: Gro
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-xl font-bold text-foreground/30">
+          <div className="flex h-full w-full items-center justify-center text-xl font-bold text-muted-foreground">
             {product.brand?.charAt(0) || "?"}
           </div>
         )}
@@ -62,26 +62,26 @@ function GroupCardComponent({ membership, memberCount, lastMessage, group }: Gro
           {product.name}
         </h3>
         <div className="mt-0.5 flex items-center gap-2">
-          <span className="flex items-center gap-1 text-xs text-foreground/50">
+          <span className="flex items-center gap-1 text-xs text-muted-foreground">
             <Users className="h-3 w-3" />
             {memberCount} members
           </span>
           {product.discount_label && (
-            <span className="flex items-center gap-1 text-xs text-amber-600">
+            <span className="flex items-center gap-1 text-xs text-honey-ink">
               <Tag className="h-3 w-3" />
               {product.discount_label}
             </span>
           )}
         </div>
-        <p className="mt-1 text-xs text-amber-300">{TIMELINES[group.buying_timeline]} · {GROUP_STATUSES[group.status]}{group.member_city ? ` · ${group.member_city}` : ""}</p>
+        <p className="mt-1 text-xs text-honey-ink">{TIMELINES[group.buying_timeline]} · {GROUP_STATUSES[group.status]}{group.member_city ? ` · ${group.member_city}` : ""}</p>
         {lastMessage && (
-          <p className={`mt-1 truncate text-xs ${unreadCount > 0 ? "font-medium text-foreground/70" : "text-foreground/40"}`}>
+          <p className={`mt-1 truncate text-xs ${unreadCount > 0 ? "font-medium text-foreground/85" : "text-muted-foreground"}`}>
             {lastMessage.content}
           </p>
         )}
       </div>
 
-      <ChevronRight className="h-4 w-4 flex-shrink-0 text-foreground/30" />
+      <ChevronRight className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
     </Link>
   );
 }

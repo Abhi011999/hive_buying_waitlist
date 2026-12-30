@@ -77,7 +77,7 @@ export default async function ProfilePage() {
       label: "Targets reached",
       value: groupsAtTarget,
       icon: TrendingUp,
-      color: "bg-amber-50 text-amber-600",
+      color: "bg-amber-50 text-honey-ink",
       subtitle: "",
     },
   ];
@@ -90,27 +90,27 @@ export default async function ProfilePage() {
   ];
 
   return (
-    <main className="min-h-screen bg-background pb-20 sm:pb-0">
+    <main className="min-h-screen bg-background pb-20 lg:pb-0">
       <Header />
-      <div className="mx-auto max-w-md px-4 pt-24 sm:px-6 sm:pt-28">
+      <div className="mx-auto max-w-lg px-4 pt-24 sm:px-6 sm:pt-28">
         {/* Profile card */}
-        <div className="flex flex-col items-center gap-4 rounded-2xl border-2 border-border p-8">
+        <div className="flex flex-col items-center gap-4 rounded-[1.5rem] neo-surface p-8">
           {avatarUrl ? (
             <img
               src={avatarUrl}
               alt={displayName}
-              className="h-20 w-20 rounded-full object-cover"
+              className="h-24 w-24 rounded-full border-4 border-card object-cover shadow-raised"
               referrerPolicy="no-referrer"
             />
           ) : (
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-accent/30 text-xl font-bold text-foreground/60">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-accent/30 text-xl font-bold text-muted-foreground">
               {initials}
             </div>
           )}
           <div className="text-center">
-            <h1 className="text-xl font-bold text-foreground">{displayName}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">{displayName}</h1>
             {user.email && (
-              <p className="mt-1 text-sm text-muted-foreground">{user.email}</p>
+              <p className="mt-1 break-all text-sm text-muted-foreground">{user.email}</p>
             )}
             {user.phone && (
               <p className="mt-1 text-sm text-muted-foreground">{user.phone}</p>
@@ -129,13 +129,13 @@ export default async function ProfilePage() {
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="flex flex-col items-center gap-1 rounded-xl border border-border bg-accent/10 p-4"
+              className="flex flex-col items-center gap-1 rounded-xl neo-control p-3 sm:p-4"
             >
               <div className={`rounded-full p-2 ${stat.color}`}>
                 <stat.icon className="h-4 w-4" />
               </div>
               <span className="text-lg font-bold text-foreground">{stat.value}</span>
-              <span className="text-center text-[10px] leading-tight text-muted-foreground">
+              <span className="text-center text-[11px] leading-tight text-muted-foreground">
                 {stat.label}
               </span>
             </div>
@@ -143,7 +143,7 @@ export default async function ProfilePage() {
         </div>
 
         {/* Quick links */}
-        <div className="mt-6 overflow-hidden rounded-2xl border border-border">
+        <div className="mt-6 overflow-hidden rounded-[1.5rem] neo-surface">
           {menuItems.map((item, index) => (
             <Link
               key={item.href}

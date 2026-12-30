@@ -90,15 +90,15 @@ export function BrandLogos() {
   };
 
   return (
-    <section className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 mb-12 sm:mb-16 lg:mb-20">
+    <section className="mx-auto w-full max-w-[1320px] px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
       {/* Header */}
       <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-12"
+          className="mb-7"
         >
-          <h2 className="text-4xl sm:text-5xl font-semibold mb-3">
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           Brands That Trust Us
           </h2>
         </motion.div>
@@ -112,7 +112,7 @@ export function BrandLogos() {
       >
         <motion.div
           variants={itemVariants}
-        className="border border-border rounded-lg overflow-hidden bg-white/60"
+        className="neo-surface rounded-3xl overflow-hidden"
         >
           <div className="grid grid-cols-4 lg:grid-cols-7 gap-0">
             {initialBrands.map((brand, index) => renderBrandCell(brand, index, visibleCount))}
@@ -162,7 +162,7 @@ export function BrandLogos() {
             >
               <button
                 onClick={() => setShowAll(true)}
-                className="px-6 py-2.5 border-2 border-primary rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors duration-200"
+                className="neo-control rounded-full px-6 py-3 text-sm font-semibold"
               >
                 View More Brands
               </button>
@@ -178,7 +178,7 @@ export function BrandLogos() {
             >
               <button
                 onClick={() => setShowAll(false)}
-                className="px-6 py-2.5 border-2 border-primary rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors duration-200"
+                className="neo-control rounded-full px-6 py-3 text-sm font-semibold"
               >
                 View Less
               </button>

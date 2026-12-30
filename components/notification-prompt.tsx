@@ -75,22 +75,23 @@ export function NotificationPrompt() {
   if (!show || permission !== "default") return null;
 
   return (
-    <div className="fixed bottom-20 left-4 right-4 z-50 sm:bottom-4 sm:left-auto sm:right-4 sm:w-80">
-      <div className="rounded-2xl border border-black/10 bg-white p-4 shadow-xl">
+    <div className="fixed bottom-20 left-4 right-4 z-50 lg:bottom-4 sm:left-auto sm:right-4 sm:w-80">
+      <div className="neo-surface rounded-2xl p-4">
         <button
           onClick={handleDismiss}
-          className="absolute right-3 top-3 text-black/30 hover:text-black/60">
+          aria-label="Dismiss notification prompt"
+          className="absolute right-3 top-3 text-muted-foreground hover:text-foreground">
           <X className="h-4 w-4" />
         </button>
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-amber-100">
-            <Bell className="h-5 w-5 text-amber-600" />
+          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full neo-gold">
+            <Bell className="h-5 w-5 text-honey-ink" />
           </div>
           <div className="flex-1">
-            <h3 className="text-sm font-semibold text-black">
+            <h3 className="text-sm font-semibold text-foreground">
               Enable notifications
             </h3>
-            <p className="mt-1 text-xs text-black/60">
+            <p className="mt-1 text-xs text-muted-foreground">
               Get updates when your groups reach milestones or receive new
               messages.
             </p>

@@ -50,21 +50,21 @@ export function ProductDiscovery({
   return (
     <>
       <div className="mb-5 flex flex-wrap gap-2">
-        <div className="flex min-w-48 flex-1 items-center gap-2 rounded-xl border bg-card px-3">
-          <Search size={18} className="text-foreground/50" />
+        <div className="neo-inset flex min-h-11 min-w-0 flex-1 basis-full items-center gap-2 rounded-xl px-3 sm:basis-auto">
+          <Search size={18} className="text-muted-foreground" />
           <input
             aria-label="Search products"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search products"
-            className="w-full bg-transparent py-3 text-sm outline-none"
+            className="w-full min-w-0 bg-transparent py-3 text-base outline-none placeholder:text-muted-foreground sm:text-sm"
           />
         </div>
         <select
           aria-label="Brand"
           value={brand}
           onChange={(e) => setBrand(e.target.value)}
-          className="rounded-xl border bg-card px-3 text-sm">
+          className="neo-control min-h-11 max-w-full rounded-xl px-3 text-sm">
           <option value="">All brands</option>
           {brands.map((b) => (
             <option key={b}>{b}</option>
@@ -74,16 +74,16 @@ export function ProductDiscovery({
           aria-label="Sort"
           value={sort}
           onChange={(e) => setSort(e.target.value)}
-          className="rounded-xl border bg-card px-3 text-sm">
+          className="neo-control min-h-11 max-w-full rounded-xl px-3 text-sm">
           <option value="popular">Most joined</option>
           <option value="closest">Closest to target</option>
           <option value="name">Name A–Z</option>
         </select>
       </div>
-      <p className="mb-3 text-xs text-foreground/60">
+      <p className="mb-3 text-xs text-muted-foreground">
         {visible.length} products
       </p>
-      <div className="space-y-4">
+      <div className="grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {visible.map((p) => (
           <ProductCard
             key={p.id}
@@ -93,7 +93,7 @@ export function ProductDiscovery({
           />
         ))}
         {!visible.length && (
-          <div className="rounded-2xl border border-dashed p-10 text-center text-foreground/60">
+          <div className="neo-inset col-span-full rounded-[1.5rem] p-10 text-center text-muted-foreground">
             No matching products.
           </div>
         )}

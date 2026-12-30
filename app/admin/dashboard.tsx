@@ -71,8 +71,8 @@ const date = (v: string | null) =>
       })
     : "—";
 const field =
-  "rounded-lg border border-white/10 bg-[#1a2226] px-3 py-2 text-sm text-white/80 outline-none focus:border-amber-300/60";
-const panel = "rounded-2xl border border-white/10 bg-[#1e292e] shadow-sm";
+  "neo-control rounded-xl min-h-10 px-3 py-2 text-sm font-medium text-foreground focus:border-honey";
+const panel = "neo-surface rounded-[1.5rem]";
 export default function AdminDashboard({
   initial,
   initialError,
@@ -178,24 +178,25 @@ export default function AdminDashboard({
   }, [data]);
   const max = Math.max(1, ...series.flatMap((d) => [d.users, d.joins]));
   return (
-    <div className="min-h-screen bg-[#141c20] text-[#f0f4f5] lg:flex">
-      <aside className="border-b border-white/10 bg-[#192328] p-5 lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r">
+    <div className="min-h-screen bg-background text-foreground lg:flex">
+      <aside className="neo-surface relative z-10 rounded-b-[1.5rem] p-4 sm:p-5 lg:sticky lg:top-4 lg:m-4 lg:h-[calc(100dvh-2rem)] lg:w-[15rem] lg:shrink-0 lg:rounded-[1.5rem]">
         <Link href="/" className="flex items-center gap-2 pb-5">
           <img
-            src="/hive-buying-white-logo.svg"
+            src="/hive-buying-black-logo.svg"
             alt="HiveBuying"
-            className="h-8 w-auto"
+            className="h-8 w-auto max-w-[135px]"
           />
-          <span className="rounded border border-amber-300/30 px-1.5 py-0.5 text-[10px] text-amber-300">
+          <span className="rounded border border-honey/50 px-1.5 py-0.5 text-[10px] text-honey-ink">
             ADMIN
           </span>
         </Link>
-        <nav className="flex gap-2 overflow-auto lg:flex-col">
+        <nav className="grid grid-cols-3 gap-2 sm:flex sm:overflow-auto sm:pb-2 lg:flex-col lg:overflow-visible">
           {navigation.map(([name, Icon]) => (
             <button
               key={name}
+              aria-pressed={tab === name}
               onClick={() => setTab(name)}
-              className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm ${tab === name ? "bg-amber-300 font-semibold text-[#172023]" : "text-white/65 hover:bg-white/5"}`}>
+              className={`flex min-w-0 shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2.5 text-center text-xs sm:flex-row sm:justify-start sm:gap-3 sm:px-3 sm:py-3 sm:text-left sm:text-sm ${tab === name ? "neo-gold font-semibold" : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"}`}>
               <Icon size={18} />
               {name}
             </button>
@@ -204,28 +205,29 @@ export default function AdminDashboard({
             href="https://vercel.com/abhis-projects-c3b78491/hive-buying-waitlist/analytics"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm text-white/65 hover:bg-white/5">
+            className="flex min-w-0 shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2.5 text-center text-xs text-muted-foreground hover:bg-secondary/60 hover:text-foreground sm:flex-row sm:justify-start sm:gap-3 sm:px-3 sm:py-3 sm:text-left sm:text-sm">
             <ArrowUpRight size={18} />
-            Vercel Analytics
+            <span className="sm:hidden">Analytics</span>
+            <span className="hidden sm:inline">Vercel Analytics</span>
           </a>
         </nav>
-        <div className="hidden text-xs text-white/50 lg:absolute lg:bottom-5 lg:block">
+        <div className="hidden text-xs text-muted-foreground lg:absolute lg:bottom-5 lg:block">
           <p className="max-w-48 truncate">{email}</p>
-          <Link className="mt-3 inline-block text-amber-300" href="/profile">
+          <Link className="mt-3 inline-block text-honey-ink" href="/profile">
             Back to site ↗
           </Link>
         </div>
       </aside>
-      <main className="mx-auto min-w-0 max-w-[1500px] flex-1 px-4 pb-24 pt-6 sm:px-7 lg:px-10">
+      <main className="mx-auto min-w-0 max-w-[1520px] flex-1 px-4 pb-16 pt-7 sm:px-7 lg:px-8 lg:pt-9">
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-amber-300">
+            <p className="text-xs font-semibold text-honey-ink">
               HiveBuying / Admin
             </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+            <h1 className="mt-1 text-4xl font-semibold tracking-[-0.04em]">
               {tab}
             </h1>
-            <p className="mt-1 text-sm text-white/55">
+            <p className="mt-1 text-sm text-muted-foreground">
               {
                 {
                   Overview: "Signups, group activity and purchase plans",
@@ -263,22 +265,24 @@ export default function AdminDashboard({
           </div>
         </header>
         {error && (
-          <div className="mb-5 rounded-xl border border-red-400/30 bg-red-400/10 p-4 text-sm text-red-200">
+          <div className="mb-5 rounded-xl border border-red-400/30 bg-red-50 p-4 text-sm text-red-800">
             {error}
           </div>
         )}
         {tab === "Overview" && (
           <>
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-5">
               {metrics.map(([label, value, Icon]) => (
                 <div
                   key={label}
-                  className={`${panel} p-4 first:col-span-2 first:border-amber-200/25 first:bg-gradient-to-br first:from-[#49402a] first:to-[#262e2d] xl:first:col-span-1`}>
-                  <div className="flex items-center justify-between gap-1 text-xs text-white/55">
+                  className={`${panel} p-4 first:col-span-2 first:border-honey/30 first:bg-gradient-to-br first:from-[#fff6d7] first:to-[#f6e5b6] sm:p-5 lg:first:col-span-1`}>
+                  <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
                     {label}
-                    <Icon size={17} className="text-amber-300" />
+                    <span className="neo-control grid h-9 w-9 shrink-0 place-items-center rounded-xl text-honey-ink">
+                      <Icon size={17} aria-hidden="true" />
+                    </span>
                   </div>
-                  <p className="mt-4 text-4xl font-semibold tabular-nums">
+                  <p className="mt-4 text-4xl font-semibold tabular-nums tracking-tight">
                     {number(value)}
                   </p>
                 </div>
@@ -288,18 +292,18 @@ export default function AdminDashboard({
               <section className={`${panel} p-5`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-semibold">Signups & group joins</h2>
-                  <div className="flex gap-3 text-xs text-white/60">
+                  <div className="flex gap-3 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
-                      <i className="h-2 w-2 rounded bg-amber-300" />
+                      <i className="h-2 w-2 rounded bg-primary" />
                       Signups
                     </span>
                     <span className="flex items-center gap-1">
-                      <i className="h-2 w-2 rounded bg-teal-300/70" />
+                      <i className="h-2 w-2 rounded bg-teal-700/65" />
                       Joins
                     </span>
                   </div>
                 </div>
-                <div className="relative mt-5 flex h-44 items-end gap-[min(0.3vw,3px)] border-b border-white/10 bg-[repeating-linear-gradient(to_top,transparent_0,transparent_43px,rgba(255,255,255,0.06)_43px,rgba(255,255,255,0.06)_44px)]">
+                <div className="relative mt-5 flex h-44 items-end gap-[min(0.3vw,3px)] border-b border-border bg-[repeating-linear-gradient(to_top,transparent_0,transparent_43px,rgba(102,81,48,0.10)_43px,rgba(102,81,48,0.10)_44px)]">
                   {series.map((d) => (
                     <button
                       key={d.day}
@@ -307,13 +311,13 @@ export default function AdminDashboard({
                       onFocus={() => setPoint(d.day)}
                       onClick={() => setPoint(d.day)}
                       onMouseEnter={() => setPoint(d.day)}
-                      className="flex h-full min-w-0 flex-1 items-end gap-px hover:bg-white/10 focus:bg-white/10">
+                      className="flex h-full min-w-0 flex-1 items-end gap-px hover:bg-secondary focus:bg-secondary">
                       <div
-                        className="flex-1 rounded-t bg-amber-300"
+                        className="flex-1 rounded-t bg-primary"
                         style={{ height: `${(d.users / max) * 100}%` }}
                       />
                       <div
-                        className="flex-1 rounded-t bg-teal-300/70"
+                        className="flex-1 rounded-t bg-teal-700/65"
                         style={{ height: `${(d.joins / max) * 100}%` }}
                       />
                     </button>
@@ -324,21 +328,21 @@ export default function AdminDashboard({
                   .map((d) => (
                     <p
                       key={d.day}
-                      className="mt-2 text-center text-xs text-white/80">
+                      className="mt-2 text-center text-xs text-foreground/90">
                       {d.day} · {d.users} signups · {d.joins} joins
                     </p>
                   ))}
-                <div className="mt-2 flex justify-between text-xs text-white/40">
+                <div className="mt-2 flex justify-between text-xs text-muted-foreground">
                   <span>{data?.daily[0]?.day}</span>
                   <span>{data?.daily.at(-1)?.day}</span>
                 </div>
               </section>
               <section className={`${panel} p-5`}>
                 <h2 className="flex items-center gap-2 font-semibold">
-                  <Globe2 size={18} className="text-amber-300" />
+                  <Globe2 size={18} className="text-honey-ink" />
                   Signup countries
                 </h2>
-                <p className="mt-1 text-xs text-white/50">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Estimated from the signup IP when available.
                 </p>
                 <div className="mt-4 space-y-3">
@@ -348,9 +352,9 @@ export default function AdminDashboard({
                         <span>{countryName(c.country)}</span>
                         <span className="tabular-nums">{number(c.count)}</span>
                       </div>
-                      <div className="mt-1 h-1.5 rounded-full bg-white/5">
+                      <div className="neo-progress mt-1 h-1.5 rounded-full">
                         <div
-                          className="h-full rounded-full bg-amber-300/70"
+                          className="h-full rounded-full bg-primary"
                           style={{
                             width: `${(c.count / Math.max(1, data?.new_users || 1)) * 100}%`,
                           }}
@@ -359,7 +363,7 @@ export default function AdminDashboard({
                     </div>
                   ))}
                   {!data?.countries.length && (
-                    <p className="text-sm text-white/50">
+                    <p className="text-sm text-muted-foreground">
                       No signups in this period.
                     </p>
                   )}
@@ -368,17 +372,15 @@ export default function AdminDashboard({
             </div>
             <section className={`${panel} mt-5 p-5`}>
               <h2 className="font-semibold">Buyer purchase timelines</h2>
-              <p className="mt-1 text-xs text-white/50">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Current memberships by purchase intent
               </p>
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 {Object.entries(TIMELINES)
                   .filter(([key]) => key !== "legacy")
                   .map(([key, label]) => (
-                    <div
-                      key={key}
-                      className="rounded-xl border border-white/10 p-4">
-                      <p className="text-sm text-white/60">{label}</p>
+                    <div key={key} className="neo-inset rounded-xl p-4">
+                      <p className="text-sm text-muted-foreground">{label}</p>
                       <p className="mt-2 text-2xl font-semibold">
                         {number(
                           data?.intent?.find((item) => item.timeline === key)
@@ -400,25 +402,27 @@ export default function AdminDashboard({
                     ? "Recently active groups"
                     : "All buying groups"}
                 </h2>
-                <p className="mt-1 text-xs text-white/50">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Most recent joins first · Times in IST
                 </p>
               </div>
               {tab === "Overview" ? (
                 <button
-                  className="text-sm text-amber-300"
+                  className="text-sm text-honey-ink"
                   onClick={() => setTab("Buying groups")}>
                   View all →
                 </button>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   <input
+                    aria-label="Search groups"
                     placeholder="Search products or cities"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     className={field}
                   />
                   <select
+                    aria-label="Filter group timeline"
                     value={timeline}
                     onChange={(e) => setTimeline(e.target.value)}
                     className={field}>
@@ -430,6 +434,7 @@ export default function AdminDashboard({
                     ))}
                   </select>
                   <select
+                    aria-label="Filter group category"
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
                     className={field}>
@@ -443,6 +448,7 @@ export default function AdminDashboard({
                     ))}
                   </select>
                   <select
+                    aria-label="Filter group status"
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
                     className={field}>
@@ -456,7 +462,7 @@ export default function AdminDashboard({
                 </div>
               )}
             </div>
-            <div className="divide-y divide-white/10 border-t border-white/10 lg:hidden">
+            <div className="divide-y divide-border border-t border-border lg:hidden">
               {(tab === "Overview"
                 ? (data?.groups || []).slice(0, 8)
                 : groups
@@ -464,21 +470,21 @@ export default function AdminDashboard({
                 <button
                   key={g.id}
                   onClick={() => openGroup(g)}
-                  className="block w-full p-4 text-left transition-colors active:bg-white/10">
+                  className="block w-full p-4 text-left transition-colors active:bg-secondary">
                   <span className="flex items-center justify-between gap-4 font-semibold">
                     <span>{g.product}</span>
-                    <span className="flex items-center gap-1.5 text-sm text-amber-300">
+                    <span className="flex items-center gap-1.5 text-sm text-honey-ink">
                       <MessageSquare size={15} />
                       {g.messages}
                       <ChevronRight size={14} />
                     </span>
                   </span>
-                  <span className="mt-1 block text-xs text-white/60">
+                  <span className="mt-1 block text-xs text-muted-foreground">
                     {TIMELINES[g.timeline]} · {g.city || "Any city"} ·{" "}
                     {g.member_count}/{g.target_size} buyers
                   </span>
-                  <span className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-white/60">
-                    <span className="text-teal-200">
+                  <span className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
+                    <span className="text-emerald-800">
                       {GROUP_STATUSES[g.status]}
                     </span>
                     {date(g.last_join)}
@@ -487,13 +493,13 @@ export default function AdminDashboard({
               ))}
             </div>
             {tab === "Buying groups" && !groups.length && (
-              <p className="p-4 text-center text-white/60 lg:hidden">
+              <p className="p-4 text-center text-muted-foreground lg:hidden">
                 No matching buying groups.
               </p>
             )}
             <div className="hidden overflow-x-auto lg:block">
               <table className="w-full min-w-[850px] text-left text-sm">
-                <thead className="border-y border-white/10 text-xs text-white/50">
+                <thead className="border-y border-border text-xs text-muted-foreground">
                   <tr>
                     {[
                       "Product / group",
@@ -518,17 +524,17 @@ export default function AdminDashboard({
                     <tr
                       key={g.id}
                       onClick={() => openGroup(g)}
-                      className="cursor-pointer border-b border-white/5 hover:bg-white/5">
+                      className="cursor-pointer border-b border-border/60 hover:bg-secondary/60">
                       <td className="px-4 py-4">
                         <p className="font-semibold">{g.product}</p>
-                        <p className="text-xs text-white/50">
+                        <p className="text-xs text-muted-foreground">
                           {g.category || "Product"}
                         </p>
                       </td>
                       <td className="px-4 py-4">
                         {TIMELINES[g.timeline]}
                         {g.timeline === "legacy" && (
-                          <p className="text-xs text-white/50">
+                          <p className="text-xs text-muted-foreground">
                             {Object.entries(g.timelines)
                               .map(
                                 ([t, n]) =>
@@ -540,7 +546,7 @@ export default function AdminDashboard({
                       </td>
                       <td className="px-4 py-4 capitalize">
                         {g.city || "Any city"}
-                        <p className="text-xs text-white/50">
+                        <p className="text-xs text-muted-foreground">
                           {countryName(g.country)}
                         </p>
                       </td>
@@ -548,9 +554,9 @@ export default function AdminDashboard({
                         <span>
                           {g.member_count}/{g.target_size}
                         </span>
-                        <div className="mt-1 h-1 w-20 rounded bg-white/10">
+                        <div className="neo-progress mt-1 h-1.5 w-20 rounded-full">
                           <div
-                            className="h-full rounded bg-amber-300"
+                            className="h-full rounded bg-primary"
                             style={{
                               width: `${Math.min(100, (g.member_count / g.target_size) * 100)}%`,
                             }}
@@ -559,7 +565,7 @@ export default function AdminDashboard({
                       </td>
                       <td className="px-4 py-4">
                         <span
-                          className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs ${g.status === "open" ? "bg-teal-300/10 text-teal-200" : g.status === "cancelled" ? "bg-rose-300/10 text-rose-200" : g.status === "completed" || g.status === "expired" ? "bg-white/5 text-white/60" : "bg-amber-300/10 text-amber-200"}`}>
+                          className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs ${g.status === "open" ? "bg-emerald-100 text-emerald-800" : g.status === "cancelled" ? "bg-rose-100 text-rose-800" : g.status === "completed" || g.status === "expired" ? "bg-secondary/60 text-muted-foreground" : "bg-accent/65 text-honey-ink"}`}>
                           {GROUP_STATUSES[g.status]}
                         </span>
                       </td>
@@ -571,7 +577,7 @@ export default function AdminDashboard({
                             openGroup(g, "Chat");
                           }}
                           aria-label={`View chat for ${g.product}`}
-                          className="flex items-center gap-2 rounded-lg bg-amber-300/10 px-2 py-2 text-amber-300 transition hover:bg-amber-300/20">
+                          className="flex items-center gap-2 rounded-lg bg-accent/65 px-2 py-2 text-honey-ink transition hover:bg-accent">
                           <MessageSquare size={15} />
                           {g.messages}
                           <ChevronRight size={14} />
@@ -582,7 +588,7 @@ export default function AdminDashboard({
                 </tbody>
               </table>
               {!(tab === "Overview" ? data?.groups.length : groups.length) && (
-                <p className="p-8 text-center text-sm text-white/50">
+                <p className="p-8 text-center text-sm text-muted-foreground">
                   No matching buying groups.
                 </p>
               )}
@@ -609,9 +615,11 @@ export default function AdminDashboard({
               <article key={t.id} className={`${panel} p-5`}>
                 <div className="flex justify-between gap-2">
                   <h2 className="font-semibold">{t.name}</h2>
-                  <p className="text-xs text-white/55">{date(t.created_at)}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {date(t.created_at)}
+                  </p>
                 </div>
-                <p className="mt-1 text-xs text-white/55">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {t.email} · {t.phone}
                 </p>
                 <p className="mt-3 whitespace-pre-wrap break-words text-sm">
@@ -620,7 +628,7 @@ export default function AdminDashboard({
               </article>
             ))}
             {!data?.tickets.length && (
-              <p className={`${panel} p-10 text-center text-white/50`}>
+              <p className={`${panel} p-10 text-center text-muted-foreground`}>
                 No support requests.
               </p>
             )}

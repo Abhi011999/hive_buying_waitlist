@@ -106,7 +106,7 @@ export function IntentModal({
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
             {group ? "Edit buying preferences" : `Team up for ${productName}`}
@@ -145,7 +145,7 @@ export function IntentModal({
                         key,
                       );
                     }}
-                    className={`block w-full rounded-xl border px-4 py-3 text-left text-sm ${timeline === key ? "border-foreground bg-foreground/10 font-semibold" : "border-border"}`}>
+                    className={`block w-full rounded-xl px-4 py-3 text-left text-sm ${timeline === key ? "neo-gold font-semibold" : "neo-control"}`}>
                     {label}
                   </button>
                 ))}
@@ -154,7 +154,7 @@ export function IntentModal({
               <Label htmlFor="group-country">Country</Label>
               <select
                 id="group-country"
-                className="w-full rounded-lg border bg-card p-3 text-sm"
+                className="neo-inset w-full rounded-xl p-3 text-sm"
                 value={country}
                 onChange={(e) => {
                   setCountry(e.target.value);

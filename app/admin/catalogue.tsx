@@ -97,11 +97,11 @@ export function AdminCatalogue({
     }
   }
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#222b30] p-5">
+    <div className="neo-surface rounded-[1.5rem] p-5">
       <div className="mb-5 flex flex-wrap justify-between gap-3">
         <div>
           <h2 className="font-semibold">Product catalogue</h2>
-          <p className="mt-1 text-xs text-white/50">
+          <p className="mt-1 text-xs text-muted-foreground">
             Manage product information and group targets.
           </p>
         </div>
@@ -118,7 +118,7 @@ export function AdminCatalogue({
         <section className="space-y-4">
           <button
             onClick={() => setSelected(null)}
-            className="flex items-center gap-2 text-sm text-amber-300">
+            className="flex items-center gap-2 text-sm text-honey-ink">
             <ArrowLeft size={16} /> All products
           </button>
           <div className="flex items-center justify-between gap-2">
@@ -142,10 +142,8 @@ export function AdminCatalogue({
                 selectedGroups.reduce((sum, g) => sum + g.messages, 0),
               ],
             ].map(([title, count]) => (
-              <div
-                key={title}
-                className="rounded-xl border border-white/10 p-3">
-                <p className="text-xs text-white/55">{title}</p>
+              <div key={title} className="neo-control rounded-xl p-3">
+                <p className="text-xs text-muted-foreground">{title}</p>
                 <p className="mt-1 text-2xl font-semibold">{count}</p>
               </div>
             ))}
@@ -160,13 +158,14 @@ export function AdminCatalogue({
           </section>
           <div className="mb-3 flex items-center justify-between">
             <h3 className="font-semibold">All products</h3>
-            <span className="text-xs text-white/55">
+            <span className="text-xs text-muted-foreground">
               {data?.products.length ?? 0} products
             </span>
           </div>
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search catalogue products"
             placeholder="Search products"
             className="mb-4 max-w-sm"
           />
@@ -174,7 +173,9 @@ export function AdminCatalogue({
             <button onClick={load}>Could not load catalogue. Retry.</button>
           )}
           {!data && !error && (
-            <p className="py-8 text-center text-white/50">Loading products…</p>
+            <p className="py-8 text-center text-muted-foreground">
+              Loading products…
+            </p>
           )}
           <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
             {data?.products
@@ -190,8 +191,8 @@ export function AdminCatalogue({
                 return (
                   <div
                     key={p.id}
-                    className="flex items-center gap-3 rounded-xl border border-white/10 p-3">
-                    <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-white/5">
+                    className="neo-control flex items-center gap-3 rounded-xl p-3">
+                    <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-secondary/60">
                       {p.image_url ? (
                         <img
                           loading="lazy"
@@ -209,14 +210,14 @@ export function AdminCatalogue({
                       onClick={() => setSelected(p.id)}>
                       <p className="flex items-center gap-1 text-sm font-semibold">
                         {p.name}
-                        <ChevronRight size={14} className="text-amber-300" />
+                        <ChevronRight size={14} className="text-honey-ink" />
                       </p>
-                      <p className="text-xs text-white/50">
+                      <p className="text-xs text-muted-foreground">
                         {data.categories.find((c) => c.id === p.category_id)
                           ?.name || "Product"}{" "}
                         · Target {p.target_group_size}
                       </p>
-                      <p className="mt-1 text-xs text-amber-200">
+                      <p className="mt-1 text-xs text-honey-ink">
                         {productGroups.length} groups ·{" "}
                         {productGroups.reduce((sum, g) => sum + g.messages, 0)}{" "}
                         messages
@@ -252,8 +253,9 @@ export function AdminCatalogue({
           {product && (
             <form onSubmit={save} className="space-y-3">
               <div>
-                <Label>Name</Label>
+                <Label htmlFor="product-name">Name</Label>
                 <Input
+                  id="product-name"
                   required
                   value={product.name}
                   onChange={(e) =>
@@ -271,8 +273,9 @@ export function AdminCatalogue({
                 />
               </div>
               <div>
-                <Label>Slug</Label>
+                <Label htmlFor="product-slug">Slug</Label>
                 <Input
+                  id="product-slug"
                   required
                   value={product.slug}
                   onChange={(e) =>
@@ -281,8 +284,9 @@ export function AdminCatalogue({
                 />
               </div>
               <div>
-                <Label>Brand</Label>
+                <Label htmlFor="product-brand">Brand</Label>
                 <Input
+                  id="product-brand"
                   value={product.brand || ""}
                   onChange={(e) =>
                     setProduct({ ...product, brand: e.target.value })
@@ -290,10 +294,11 @@ export function AdminCatalogue({
                 />
               </div>
               <div>
-                <Label>Category</Label>
+                <Label htmlFor="product-category">Category</Label>
                 <select
+                  id="product-category"
                   required
-                  className="mt-1 w-full rounded-md border bg-card p-2 text-sm"
+                  className="neo-inset mt-1 min-h-11 w-full rounded-xl px-3 py-2 text-sm"
                   value={product.category_id}
                   onChange={(e) =>
                     setProduct({
@@ -311,9 +316,10 @@ export function AdminCatalogue({
                 </select>
               </div>
               <div>
-                <Label>Subcategory</Label>
+                <Label htmlFor="product-subcategory">Subcategory</Label>
                 <select
-                  className="mt-1 w-full rounded-md border bg-card p-2 text-sm"
+                  id="product-subcategory"
+                  className="neo-inset mt-1 min-h-11 w-full rounded-xl px-3 py-2 text-sm"
                   value={product.subcategory_id || ""}
                   onChange={(e) =>
                     setProduct({
@@ -332,8 +338,9 @@ export function AdminCatalogue({
                 </select>
               </div>
               <div>
-                <Label>Group target</Label>
+                <Label htmlFor="product-target">Group target</Label>
                 <Input
+                  id="product-target"
                   type="number"
                   required
                   min={1}
@@ -348,8 +355,9 @@ export function AdminCatalogue({
                 />
               </div>
               <div>
-                <Label>Image URL</Label>
+                <Label htmlFor="product-image">Image URL</Label>
                 <Input
+                  id="product-image"
                   value={product.image_url || ""}
                   onChange={(e) =>
                     setProduct({ ...product, image_url: e.target.value })
@@ -357,9 +365,10 @@ export function AdminCatalogue({
                 />
               </div>
               <div>
-                <Label>Description</Label>
+                <Label htmlFor="product-description">Description</Label>
                 <textarea
-                  className="mt-1 w-full rounded-md border bg-card p-2 text-sm"
+                  id="product-description"
+                  className="neo-inset mt-1 min-h-11 w-full rounded-xl px-3 py-2 text-sm"
                   rows={3}
                   value={product.description || ""}
                   onChange={(e) =>

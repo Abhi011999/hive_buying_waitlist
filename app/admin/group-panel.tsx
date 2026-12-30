@@ -26,6 +26,7 @@ import {
   type GroupStatus,
   type Timeline,
 } from "@/lib/groups";
+import { ProgressRing } from "@/components/progress-ring";
 import { AccountAvatar } from "./account-avatar";
 import type { Group } from "./dashboard";
 
@@ -77,9 +78,8 @@ const clock = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
 });
 const primary =
-  "rounded-xl bg-amber-300 px-4 py-2.5 font-semibold text-[#172023] hover:bg-amber-200 disabled:opacity-50";
-const secondary =
-  "rounded-xl border border-white/15 px-4 py-2.5 hover:bg-white/5";
+  "neo-gold rounded-xl px-4 py-2.5 font-semibold disabled:opacity-50";
+const secondary = "neo-control rounded-xl px-4 py-2.5 hover:bg-secondary/60";
 export function GroupPanel({
   group,
   close,
@@ -241,16 +241,16 @@ export function GroupPanel({
         if (!open && !saving && !sending) close();
       }}>
       <DialogContent
-        className="flex h-[min(90dvh,760px)] w-[96vw] max-w-3xl flex-col gap-0 overflow-hidden rounded-2xl border-white/10 bg-[#182125] p-0 text-sm text-white shadow-2xl"
+        className="flex h-[min(90dvh,760px)] w-[96vw] max-w-3xl flex-col gap-0 overflow-hidden rounded-2xl border-border bg-background p-0 text-sm text-foreground shadow-raised"
         onOpenAutoFocus={(e) => {
           e.preventDefault();
           list.current?.focus();
         }}>
-        <DialogHeader className="bg-[#222e33] p-5 pr-12 text-left sm:p-6 sm:pr-12">
+        <DialogHeader className="bg-card px-4 py-4 pr-12 text-left sm:p-6 sm:pr-12">
           <DialogTitle className="break-words text-xl">
             {group.product}
           </DialogTitle>
-          <DialogDescription className="text-white/65">
+          <DialogDescription className="text-muted-foreground">
             {[
               GROUP_STATUSES[group.status],
               TIMELINES[group.timeline],
@@ -271,28 +271,33 @@ export function GroupPanel({
               ["Target buyers", group.target_size],
               ["Messages", group.messages],
             ].map(([label, value]) => (
-              <div
-                key={label}
-                className="rounded-xl border border-white/10 bg-[#192328] px-3 py-2">
-                <p className="text-[11px] text-white/60">{label}</p>
-                <p className="mt-1 text-xl font-semibold tabular-nums">
-                  {value}
-                </p>
+              <div key={label} className="neo-inset rounded-xl px-3 py-2">
+                <p className="text-[11px] text-muted-foreground">{label}</p>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <p className="text-xl font-semibold tabular-nums">{value}</p>
+                  {label === "Current buyers" && (
+                    <ProgressRing
+                      value={Number(value)}
+                      target={group.target_size}
+                      className="hidden w-11 sm:grid"
+                    />
+                  )}
+                </div>
               </div>
             ))}
           </div>
-          <p className="text-xs text-white/50">
+          <p className="text-xs text-muted-foreground">
             Created{" "}
             {group.created_at ? day.format(new Date(group.created_at)) : "—"} ·
             Group {group.id.slice(0, 8)}
           </p>
         </DialogHeader>
-        <div className="flex shrink-0 border-b border-white/10 bg-[#222e33] px-2">
+        <div className="neo-inset mx-3 mt-2 flex shrink-0 gap-1 rounded-2xl p-1">
           {tabs.map(([name, Icon]) => (
             <button
               key={name}
               aria-pressed={tab === name}
-              className={`flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-xs font-medium transition-colors sm:text-sm ${tab === name ? "border-amber-300 text-amber-300" : "border-transparent text-white/60 hover:text-white"}`}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-3 text-xs font-semibold transition-colors sm:text-sm ${tab === name ? "neo-control text-honey-ink" : "text-muted-foreground hover:text-foreground"}`}
               onClick={() => {
                 if (name !== tab) {
                   setTab(name);
@@ -310,7 +315,7 @@ export function GroupPanel({
         {error && tab !== "Settings" && (
           <button
             onClick={() => setReload((n) => n + 1)}
-            className="p-3 text-rose-300">
+            className="p-3 text-rose-700">
             Could not load {tab.toLowerCase()}. Try again
           </button>
         )}
@@ -323,19 +328,21 @@ export function GroupPanel({
               className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 outline-none [overflow-anchor:none] sm:px-6">
               {more && chat.length > 0 && (
                 <button
-                  className="mx-auto block rounded-full bg-white/5 px-4 py-2 text-xs text-amber-200"
+                  className="mx-auto block rounded-full bg-secondary/60 px-4 py-2 text-xs text-honey-ink"
                   disabled={loading}
                   onClick={() => setCursor(chat[0])}>
                   Earlier messages
                 </button>
               )}
               {loading && !chat.length && (
-                <p role="status" className="p-4 text-center text-white/60">
+                <p
+                  role="status"
+                  className="p-4 text-center text-muted-foreground">
                   Loading conversation…
                 </p>
               )}
               {!loading && !error && !chat.length && (
-                <div className="grid h-full place-content-center justify-items-center gap-3 text-white/55">
+                <div className="grid h-full place-content-center justify-items-center gap-3 text-muted-foreground">
                   <MessageCircle size={32} />
                   No messages yet
                 </div>
@@ -356,10 +363,10 @@ export function GroupPanel({
                 return (
                   <div key={m.id}>
                     {divider && (
-                      <div className="my-4 flex items-center gap-4 text-xs text-white/55">
-                        <span className="h-px flex-1 bg-white/10" />
+                      <div className="my-4 flex items-center gap-4 text-xs text-muted-foreground">
+                        <span className="h-px flex-1 bg-secondary" />
                         {day.format(stamp)}
-                        <span className="h-px flex-1 bg-white/10" />
+                        <span className="h-px flex-1 bg-secondary" />
                       </div>
                     )}
                     <div
@@ -374,29 +381,29 @@ export function GroupPanel({
                         )}
                       </div>
                       <div
-                        className={`min-w-0 max-w-[75%] rounded-2xl rounded-tl-sm px-3.5 py-2 ${m.is_hive_leader ? "border border-amber-300/25 bg-amber-300/10" : "bg-[#2a393f]"}`}>
+                        className={`min-w-0 max-w-[75%] rounded-2xl rounded-tl-sm px-3.5 py-2 ${m.is_hive_leader ? "border border-honey/50 bg-accent/65 shadow-soft" : "neo-control"}`}>
                         {start && (
                           <div className="mb-1">
-                            <p className="break-words text-xs font-semibold text-amber-200">
+                            <p className="break-words text-xs font-semibold text-honey-ink">
                               {m.author}
                             </p>
                             {m.is_hive_leader && (
-                              <p className="flex items-center gap-1 text-xs text-amber-200">
+                              <p className="flex items-center gap-1 text-xs text-honey-ink">
                                 <BadgeCheck size={14} /> HiveBuying Group Leader
                               </p>
                             )}
                             {m.email && m.email !== m.author && (
-                              <p className="break-all text-xs text-white/70">
+                              <p className="break-all text-xs text-foreground/85">
                                 {m.email}
                               </p>
                             )}
                           </div>
                         )}
                         <p
-                          className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${m.removed_at ? "text-white/50 line-through" : ""}`}>
+                          className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${m.removed_at ? "text-muted-foreground line-through" : ""}`}>
                           {m.content}
                         </p>
-                        <p className="mt-1 text-right text-[11px] text-white/55">
+                        <p className="mt-1 text-right text-[11px] text-muted-foreground">
                           {m.removed_at && "Removed · "}
                           {clock.format(stamp)}
                         </p>
@@ -406,7 +413,7 @@ export function GroupPanel({
                           disabled={saving || loading}
                           onClick={() => setChange({ message: m })}
                           aria-label={`Remove message by ${m.author}`}
-                          className="rounded-lg p-2 text-white/50 hover:bg-rose-400/10 hover:text-rose-300 sm:opacity-60 sm:focus:opacity-100 sm:group-hover:opacity-100">
+                          className="rounded-lg p-2 text-muted-foreground hover:bg-rose-100 hover:text-rose-700 sm:opacity-60 sm:focus:opacity-100 sm:group-hover:opacity-100">
                           <Trash2 size={16} />
                         </button>
                       )}
@@ -418,11 +425,11 @@ export function GroupPanel({
             {canPost ? (
               <LeaderComposer send={sendMessage} sending={sending} />
             ) : (
-              <p className="border-t border-white/10 px-5 py-3 text-center text-xs text-white/60">
+              <p className="border-t border-border px-5 py-3 text-center text-xs text-muted-foreground">
                 Discussion is closed. Change its status to resume replies.
               </p>
             )}
-            <div className="flex items-center justify-between border-t border-white/10 px-5 py-3 text-xs text-white/60">
+            <div className="flex items-center justify-between border-t border-border px-5 py-3 text-xs text-muted-foreground">
               Moderator view · IST
               <div className="flex gap-4">
                 <button
@@ -436,7 +443,7 @@ export function GroupPanel({
                   Refresh
                 </button>
                 <button
-                  className="flex items-center gap-1 text-amber-300"
+                  className="flex items-center gap-1 text-honey-ink"
                   onClick={() =>
                     list.current?.scrollTo({
                       top: list.current.scrollHeight,
@@ -459,7 +466,7 @@ export function GroupPanel({
                   {members.length === 1 ? "buyer" : "buyers"}
                 </p>
                 <button
-                  className="flex items-center gap-1 text-xs text-amber-300"
+                  className="flex items-center gap-1 text-xs text-honey-ink"
                   onClick={() => {
                     setReload((value) => value + 1);
                     void refresh();
@@ -476,19 +483,19 @@ export function GroupPanel({
             {members.map((m) => (
               <div
                 key={m.user_id}
-                className="flex items-start gap-3 border-b border-white/10 py-4">
+                className="flex items-start gap-3 border-b border-border py-4">
                 <AccountAvatar name={m.name} url={m.avatar_url} />
                 <div className="min-w-0">
                   <p className="break-words font-semibold">{m.name}</p>
-                  <p className="break-all text-xs text-white/75">
+                  <p className="break-all text-xs text-foreground/85">
                     {m.email || m.phone || "Email unavailable"}
                   </p>
-                  <p className="mt-1 text-xs text-white/60">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {TIMELINES[m.buying_timeline]} · {m.city || "Any city"} ·{" "}
                     {countryName(m.country)} · Joined{" "}
                     {day.format(new Date(m.joined_at))}
                   </p>
-                  <p className="mt-1 text-xs text-amber-200">
+                  <p className="mt-1 text-xs text-honey-ink">
                     {m.messages ?? 0} messages sent in this group
                   </p>
                 </div>
@@ -498,14 +505,14 @@ export function GroupPanel({
         )}
         {tab === "Settings" && (
           <div className="min-h-0 overflow-y-auto p-5 sm:p-7">
-            <p className="flex items-center gap-2 text-white/65">
+            <p className="flex items-center gap-2 text-muted-foreground">
               <CalendarDays size={16} />
               {group.closes_at
                 ? `Target date · ${day.format(new Date(group.closes_at))}`
                 : "No deadline"}
             </p>
             <h3 className="mt-6 text-lg font-semibold">Group lifecycle</h3>
-            <p className="mb-4 text-white/60">
+            <p className="mb-4 text-muted-foreground">
               Currently {GROUP_STATUSES[group.status].toLowerCase()}
             </p>
             <div className="space-y-2">
@@ -518,9 +525,9 @@ export function GroupPanel({
                 .map((s) => (
                   <label
                     key={s}
-                    className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${choice === s ? "border-amber-300/70 bg-amber-300/5" : "border-white/10 hover:bg-white/5"}`}>
+                    className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${choice === s ? "border-honey bg-accent/50" : "border-border hover:bg-secondary/60"}`}>
                     <input
-                      className="mt-1 accent-amber-300"
+                      className="mt-1 accent-honey"
                       type="radio"
                       name="status"
                       checked={choice === s}
@@ -530,7 +537,7 @@ export function GroupPanel({
                       {s === "coordinating"
                         ? "Start coordination"
                         : GROUP_STATUSES[s]}
-                      <span className="mt-1 block text-xs text-white/60">
+                      <span className="mt-1 block text-xs text-muted-foreground">
                         {effects[s]}
                       </span>
                     </span>
@@ -552,21 +559,21 @@ export function GroupPanel({
           onOpenChange={(open) => {
             if (!open && !saving) setChange(null);
           }}>
-          <DialogContent className="w-[92vw] rounded-2xl bg-[#222e33] text-white">
+          <DialogContent className="w-[92vw] rounded-2xl bg-card text-foreground">
             <DialogHeader>
               <DialogTitle>
                 {change && "status" in change
                   ? "Confirm status change"
                   : "Remove message?"}
               </DialogTitle>
-              <DialogDescription className="text-white/75">
+              <DialogDescription className="text-foreground/85">
                 {group.product} · {group.member_count} members
               </DialogDescription>
             </DialogHeader>
             {change &&
               ("status" in change ? (
                 <div>
-                  <p className="font-semibold text-amber-200">
+                  <p className="font-semibold text-honey-ink">
                     {GROUP_STATUSES[change.expected]} →{" "}
                     {GROUP_STATUSES[change.status]}
                   </p>
@@ -577,7 +584,7 @@ export function GroupPanel({
                   <p className="line-clamp-3 break-words text-sm">
                     {change.message.content}
                   </p>
-                  <p className="mt-3 text-xs text-white/60">
+                  <p className="mt-3 text-xs text-muted-foreground">
                     Buyers will no longer see this message.
                   </p>
                 </div>
@@ -617,7 +624,7 @@ function LeaderComposer({
   const [draft, setDraft] = useState("");
   return (
     <form
-      className="shrink-0 border-t border-white/10 bg-[#222e33] px-4 py-3"
+      className="shrink-0 border-t border-border bg-card px-4 py-3"
       onSubmit={async (event) => {
         event.preventDefault();
         const content = draft.trim();
@@ -625,16 +632,16 @@ function LeaderComposer({
         if (await send(content))
           setDraft((current) => (current === draft ? "" : current));
       }}>
-      <p className="mb-2 flex items-center gap-1.5 text-xs text-amber-200">
+      <p className="mb-2 flex items-center gap-1.5 text-xs text-honey-ink">
         <BadgeCheck size={15} /> Reply as HiveBuying Group Leader
       </p>
       <div className="flex items-end gap-2">
         <textarea
           aria-label="Group leader message"
-          className="min-w-0 flex-1 resize-none rounded-xl border border-white/10 bg-[#182125] p-3 text-base text-white outline-none focus:border-amber-300/60 sm:text-sm"
+          className="neo-inset min-w-0 flex-1 resize-none rounded-xl p-3 text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-honey sm:text-sm"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Send an update to the group…"
+          placeholder="Send a group update…"
           rows={2}
           maxLength={1000}
         />

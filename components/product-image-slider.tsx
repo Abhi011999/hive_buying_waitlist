@@ -24,11 +24,12 @@ export function ProductImageSlider({
   const [direction, setDirection] = useState(0);
 
   // If no images in the gallery, use fallback
-  const allImages = images.length > 0 
-    ? images 
-    : fallbackImage 
-      ? [{ id: "fallback", image_url: fallbackImage, display_order: 0 }]
-      : [];
+  const allImages =
+    images.length > 0
+      ? images
+      : fallbackImage
+        ? [{ id: "fallback", image_url: fallbackImage, display_order: 0 }]
+        : [];
 
   if (allImages.length === 0) {
     return (
@@ -43,7 +44,10 @@ export function ProductImageSlider({
     setCurrentIndex(index);
   };
 
-  const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+  const handleDragEnd = (
+    event: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo,
+  ) => {
     const threshold = 50;
     const velocity = info.velocity.x;
     const offset = info.offset.x;
@@ -82,11 +86,18 @@ export function ProductImageSlider({
   if (allImages.length === 1) {
     return (
       <div className="flex h-full w-full flex-col">
-        <div className="relative flex-1 overflow-hidden rounded-xl border border-border">
+        <div className="relative flex-1 overflow-hidden rounded-xl bg-card">
           <img
-            loading="lazy" decoding="async" src={productImage(allImages[0].image_url)}
+            loading="lazy"
+            decoding="async"
+            src={productImage(allImages[0].image_url)}
             alt={productName}
-            className="h-full w-full object-cover"
+            className={cn(
+              "h-full w-full",
+              allImages[0].image_url.endsWith("/iphones_transparentbg.webp")
+                ? "object-cover object-bottom"
+                : "object-contain",
+            )}
           />
         </div>
       </div>
@@ -96,11 +107,13 @@ export function ProductImageSlider({
   return (
     <div className="flex h-full w-full flex-col">
       {/* Main Image - Draggable */}
-      <div className="relative flex-1 overflow-hidden rounded-xl border border-border">
+      <div className="relative flex-1 overflow-hidden rounded-xl bg-card">
         <AnimatePresence initial={false} custom={direction} mode="popLayout">
           <motion.img
             key={currentIndex}
-            loading="lazy" decoding="async" src={productImage(allImages[currentIndex].image_url)}
+            loading="lazy"
+            decoding="async"
+            src={productImage(allImages[currentIndex].image_url)}
             alt={`${productName} - Image ${currentIndex + 1}`}
             custom={direction}
             variants={variants}
@@ -115,13 +128,20 @@ export function ProductImageSlider({
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={1}
             onDragEnd={handleDragEnd}
-            className="absolute inset-0 h-full w-full object-cover cursor-grab active:cursor-grabbing"
+            className={cn(
+              "absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing",
+              allImages[currentIndex].image_url.endsWith(
+                "/iphones_transparentbg.webp",
+              )
+                ? "object-cover object-bottom"
+                : "object-contain",
+            )}
             draggable={false}
           />
         </AnimatePresence>
 
         {/* Image Counter */}
-        <div className="absolute bottom-3 right-3 z-10 rounded-full bg-foreground/60 px-2.5 py-1 text-xs font-medium text-background">
+        <div className="neo-control absolute bottom-3 right-3 z-10 rounded-full px-2.5 py-1 text-xs font-semibold text-foreground">
           {currentIndex + 1} / {allImages.length}
         </div>
       </div>
@@ -135,8 +155,8 @@ export function ProductImageSlider({
             className={cn(
               "h-2 rounded-full transition-all duration-200",
               index === currentIndex
-                ? "bg-foreground w-5"
-                : "bg-foreground/20 hover:bg-foreground/40 w-2"
+                ? "w-5 bg-primary"
+                : "w-2 bg-border hover:bg-honey",
             )}
             aria-label={`Go to image ${index + 1}`}
           />

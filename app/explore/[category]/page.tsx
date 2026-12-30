@@ -123,18 +123,18 @@ export default async function CategoryPage({
   }
 
   return (
-    <main className="min-h-screen bg-background pb-20 sm:pb-0">
+    <main className="min-h-screen bg-background pb-20 lg:pb-0">
       <Header />
-      <div className="mx-auto max-w-5xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
+      <div className="mx-auto max-w-7xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
         <Breadcrumb
           items={[{ label: "Explore", href: "/explore" }, { label: cat.name }]}
         />
 
         <div className="mb-8 mt-4">
-          <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
+          <h1 className="text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
             {cat.name}
           </h1>
-          <p className="mt-2 text-base text-foreground/60">
+          <p className="mt-2 text-base text-muted-foreground">
             Team up with others to get the best deal on these products.
           </p>
         </div>
@@ -149,23 +149,23 @@ export default async function CategoryPage({
               {/* All option */}
               <Link
                 href={`/explore/${cat.slug}`}
-                className={`group flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition hover:shadow-lg ${
+                className={`group flex flex-col items-center gap-2 rounded-xl p-4 transition hover:shadow-lg ${
                   !subcategory
-                    ? "border-primary bg-primary/10"
-                    : "border-border bg-card hover:border-primary/50"
+                    ? "neo-gold"
+                    : "neo-control hover:bg-accent/30"
                 }`}>
                 <div
                   className={`flex h-12 w-12 items-center justify-center rounded-lg transition ${
                     !subcategory
-                      ? "bg-primary/20"
+                      ? "bg-card/60"
                       : "bg-accent/20 group-hover:bg-accent/30"
                   }`}>
                   <HomeIcon
-                    className={`h-6 w-6 ${!subcategory ? "text-primary" : "text-foreground/60"}`}
+                    className={`h-6 w-6 ${!subcategory ? "text-honey-ink" : "text-muted-foreground"}`}
                   />
                 </div>
                 <span
-                  className={`text-sm font-semibold ${!subcategory ? "text-primary" : "text-foreground/80"}`}>
+                  className={`text-sm font-semibold ${!subcategory ? "text-honey-ink" : "text-foreground/80"}`}>
                   All
                 </span>
               </Link>
@@ -177,23 +177,23 @@ export default async function CategoryPage({
                   <Link
                     key={subCat}
                     href={`/explore/${cat.slug}?subcategory=${encodeURIComponent(subCatSlug)}`}
-                    className={`group flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition hover:shadow-lg ${
+                    className={`group flex flex-col items-center gap-2 rounded-xl p-4 transition hover:shadow-lg ${
                       isActive
-                        ? "border-primary bg-primary/10"
-                        : "border-border bg-card hover:border-primary/50"
+                        ? "neo-gold"
+                        : "neo-control hover:bg-accent/30"
                     }`}>
                     <div
                       className={`flex h-12 w-12 items-center justify-center rounded-lg transition ${
                         isActive
-                          ? "bg-primary/20"
+                          ? "bg-card/60"
                           : "bg-accent/20 group-hover:bg-accent/30"
                       }`}>
                       <SubIcon
-                        className={`h-6 w-6 ${isActive ? "text-primary" : "text-foreground/60"}`}
+                        className={`h-6 w-6 ${isActive ? "text-honey-ink" : "text-muted-foreground"}`}
                       />
                     </div>
                     <span
-                      className={`text-sm font-semibold ${isActive ? "text-primary" : "text-foreground/80"}`}>
+                      className={`text-sm font-semibold ${isActive ? "text-honey-ink" : "text-foreground/80"}`}>
                       {subCat}
                     </span>
                   </Link>

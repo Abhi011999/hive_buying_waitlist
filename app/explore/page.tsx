@@ -71,19 +71,19 @@ export default async function ExplorePage() {
   }
 
   return (
-    <main className="min-h-screen bg-background pb-20 sm:pb-0">
+    <main className="min-h-screen bg-background pb-20 lg:pb-0">
       <Header />
-      <div className="mx-auto max-w-5xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
+      <div className="mx-auto max-w-7xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
+          <h1 className="text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
             Explore Categories
           </h1>
-          <p className="mt-2 text-base text-foreground/60">
+          <p className="mt-2 text-base text-muted-foreground">
             Pick a category to find products and team up with other buyers.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
           {categories?.map((cat) => {
             const Icon = iconMap[cat.icon || ""] || HomeIcon;
 
@@ -91,9 +91,9 @@ export default async function ExplorePage() {
               <Link
                 key={cat.id}
                 href={`/explore/${cat.slug}`}
-                className="group flex flex-col items-center gap-3 rounded-2xl border-2 border-border bg-card p-6 transition hover:border-accent hover:shadow-lg">
+                className="group flex flex-col items-center gap-3 rounded-[1.5rem] neo-surface p-3 sm:p-4 transition hover:border-accent hover:shadow-lg">
                 {cat.image_url ? (
-                  <div className="relative h-24 w-full overflow-hidden rounded-xl bg-accent/10">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-accent/10">
                     <img
                       src={cat.image_url}
                       alt={cat.name}
@@ -101,8 +101,8 @@ export default async function ExplorePage() {
                     />
                   </div>
                 ) : (
-                  <div className="flex h-24 w-full items-center justify-center rounded-xl bg-accent/20">
-                    <Icon className="h-10 w-10 text-foreground/50" />
+                  <div className="flex aspect-[4/3] w-full items-center justify-center rounded-xl bg-accent/20">
+                    <Icon className="h-10 w-10 text-muted-foreground" />
                   </div>
                 )}
                 <span className="text-sm font-semibold text-foreground/80 sm:text-base">
@@ -112,7 +112,7 @@ export default async function ExplorePage() {
             );
           })}
         </div>
-        <h2 className="mb-4 mt-10 text-2xl font-semibold">All products</h2>
+        <h2 className="mb-5 mt-12 text-3xl font-semibold tracking-tight">All products</h2>
         <ProductDiscovery
           products={products || []}
           counts={counts}

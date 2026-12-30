@@ -9,21 +9,21 @@ import { containerVariants, itemVariants } from "@/lib/animation-variants";
 export default function PrivacyPage() {
   return (
     <main className="flex min-h-screen flex-col">
-      <section className="flex flex-col items-center px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <section className="flex flex-col items-center px-4 sm:px-6 lg:px-8 pb-12 pt-24 sm:pt-28">
         <Header />
 
         <motion.div
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className="w-full max-w-4xl mt-8 sm:mt-12"
+          className="neo-surface w-full max-w-4xl rounded-[1.75rem] p-5 sm:p-10"
         >
           <motion.div variants={itemVariants}>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6 sm:mb-8 text-center">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight mb-6 sm:mb-8 text-center">
               Privacy Policy
             </h1>
 
-            <div className="prose prose-sm sm:prose-base dark:prose-invert max-w-none space-y-6 sm:space-y-8 text-muted-foreground">
+            <div className="prose prose-sm sm:prose-base max-w-none space-y-6 sm:space-y-8 text-muted-foreground">
               <p className="text-base sm:text-lg leading-relaxed">
                 HiveBuying (&quot;we,&quot; &quot;our,&quot; &quot;us&quot;) values the trust you place in us when you use our website, mobile app, and related services (collectively, &quot;Services&quot;).
                 This Privacy Policy explains how we collect, use, share, store, and protect your personal data when you use HiveBuying.com, and the rights and choices available to you.

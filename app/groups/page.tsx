@@ -25,20 +25,20 @@ export default async function MyGroupsPage() {
         <div className="mb-8 flex items-start justify-between gap-2">
           <div>
             <h1 className="text-3xl font-bold">My Groups</h1>
-            <p className="mt-2 text-foreground/60">
+            <p className="mt-2 text-muted-foreground">
               Manage your buying groups and follow their progress.
             </p>
           </div>
           <Link
             href="/notifications"
-            className="rounded-full border px-4 py-2 text-sm">
+            className="neo-control rounded-full px-4 py-2 text-sm font-semibold">
             Updates
           </Link>
         </div>
         {error ? (
           <p>Could not load your groups. Refresh the page.</p>
         ) : !items.length ? (
-          <div className="rounded-2xl border border-dashed py-16 text-center">
+          <div className="neo-inset rounded-2xl py-16 text-center">
             <p>You have not joined a group yet.</p>
             <Link href="/explore" className="mt-4 inline-block underline">
               Explore products

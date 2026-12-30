@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import Footer from "@/components/footer";
-import Particles from "@/components/ui/particles";
+import Header from "@/components/header";
 
 const faqs = [
   {
@@ -283,7 +283,8 @@ export default function FAQsPage() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-between overflow-x-clip">
-      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <Header />
+      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 pt-24 sm:pt-28">
         {/* Header */}
         <div className="mb-12 sm:mb-16">
           <Link 
@@ -319,7 +320,7 @@ export default function FAQsPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
-          className="rounded-xl px-4 sm:px-6"
+          className="neo-surface rounded-[1.5rem] px-4 sm:px-6"
         >
           {faqs.map((faq) => (
             <FAQItem
@@ -336,7 +337,7 @@ export default function FAQsPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="mt-12 sm:mt-16 text-center rounded-xl p-8 sm:p-12"
+          className="mt-12 sm:mt-16 text-center rounded-[1.5rem] neo-surface p-8 sm:p-12"
         >
           <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4">
             Still have questions?
@@ -346,20 +347,12 @@ export default function FAQsPage() {
           </p>
           <Link
             href="/"
-            className="inline-flex items-center justify-center px-6 py-3 bg-primary text-primary-foreground rounded-lg border-2 border-primary hover:bg-background hover:text-primary transition-colors font-medium"
+            className="neo-gold inline-flex items-center justify-center rounded-full px-6 py-3 font-semibold"
           >
             Join Waitlist
           </Link>
         </motion.div>
       </div>
-
-      <Particles
-        quantityDesktop={200}
-        quantityMobile={80}
-        ease={80}
-        color={"#1a2226"}
-        refresh
-      />
 
       <Footer />
     </main>

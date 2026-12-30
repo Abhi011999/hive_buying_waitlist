@@ -4,83 +4,48 @@
 
 @layer base {
   :root {
-    /* Base colors: #B9C4C8 and white */
-    --background: 195 11% 75%; /* #B9C4C8 */
-    --foreground: 200 17% 12%; /* #1a2226 - dark text */
-
-    --card: 0 0% 100%; /* white */
-    --card-foreground: 200 17% 12%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 200 17% 12%;
-
-    /* Primary: #1a2226 */
-    --primary: 200 17% 12%;
-    --primary-foreground: 0 0% 100%;
-
-    /* Secondary/Muted: #B9C4C8 */
-    --secondary: 195 11% 75%;
-    --secondary-foreground: 200 17% 12%;
-
-    --muted: 195 11% 85%;
-    --muted-foreground: 200 17% 12%;
-
-    /* Accent: #B9C4C8 */
-    --accent: 195 11% 75%;
-    --accent-foreground: 200 17% 12%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 195 11% 75%;
-    --input: 195 11% 85%;
-    --ring: 200 17% 12%;
-
-    --brand-blue: 195 11% 75%;
-    --theme-base: 195 11% 75%;
-
-    --radius: 0.5rem;
+    color-scheme: light;
+    --background: 38 22% 93%;
+    --foreground: 34 18% 18%;
+    --card: 38 25% 95%;
+    --card-foreground: 34 18% 18%;
+    --popover: 38 30% 97%;
+    --popover-foreground: 34 18% 18%;
+    --primary: 44 94% 59%;
+    --primary-foreground: 35 38% 15%;
+    --secondary: 38 16% 89%;
+    --secondary-foreground: 34 18% 18%;
+    --muted: 38 15% 88%;
+    --muted-foreground: 34 10% 39%;
+    --accent: 43 76% 85%;
+    --accent-foreground: 35 38% 19%;
+    --destructive: 0 65% 43%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 37 15% 83%;
+    --input: 37 15% 83%;
+    --ring: 39 88% 38%;
+    --brand-blue: 38 22% 93%;
+    --theme-base: 38 22% 93%;
+    --honey: 43 94% 55%;
+    --honey-ink: 35 83% 30%;
+    --radius: 1rem;
+    --shadow-raised: 7px 7px 18px hsl(32 21% 55% / 0.17),
+      -7px -7px 18px hsl(0 0% 100% / 0.78), inset 0 1px 0 hsl(0 0% 100% / 0.9);
+    --shadow-small: 3px 4px 8px hsl(32 21% 55% / 0.16),
+      -3px -3px 8px hsl(0 0% 100% / 0.8), inset 0 1px 0 hsl(0 0% 100% / 0.8);
+    --shadow-inset: inset 3px 3px 8px hsl(32 21% 55% / 0.14),
+      inset -3px -3px 8px hsl(0 0% 100% / 0.8);
+    --shadow-gold: 0 5px 12px hsl(41 88% 48% / 0.24),
+      inset 0 1px 1px hsl(0 0% 100% / 0.6);
   }
 
-  .dark {
-    /* Dark mode - #1a2226 background, #B9C4C8 text */
-    --background: 200 17% 12%;
-    --foreground: 195 11% 75%;
-
-    --card: 200 15% 16%;
-    --card-foreground: 195 11% 75%;
-
-    --popover: 200 15% 16%;
-    --popover-foreground: 195 11% 75%;
-
-    /* Primary: #B9C4C8 in dark mode */
-    --primary: 195 11% 75%;
-    --primary-foreground: 200 17% 12%;
-
-    --secondary: 200 15% 20%;
-    --secondary-foreground: 195 11% 75%;
-
-    --muted: 200 12% 22%;
-    --muted-foreground: 195 11% 60%;
-
-    --accent: 195 11% 75%;
-    --accent-foreground: 200 17% 12%;
-
-    --destructive: 0 62.8% 45%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 200 12% 22%;
-    --input: 200 12% 22%;
-    --ring: 195 11% 75%;
-  }
-}
-
-@layer base {
   * {
     @apply border-border;
   }
-  
-  /* Fix iOS 300ms tap delay - critical for mobile performance */
+  body {
+    @apply bg-background text-foreground antialiased;
+    text-rendering: optimizeLegibility;
+  }
   a,
   button,
   [role="button"],
@@ -92,54 +57,106 @@
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
-  
-  body {
-    @apply bg-background text-foreground;
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
   }
-}
-
-body {
   ::selection {
-    @apply bg-primary text-white;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+  :where(h1, h2, h3, [id]) {
+    scroll-margin-top: 7rem;
   }
 }
 
-/* Minimal scrollbar styling - Industry standard 2025 */
+@layer components {
+  .neo-surface {
+    background: hsl(var(--card));
+    border: 1px solid hsl(0 0% 100% / 0.85);
+    box-shadow: var(--shadow-raised);
+  }
+  .neo-control {
+    background: hsl(var(--card));
+    border: 1px solid hsl(0 0% 100% / 0.8);
+    box-shadow: var(--shadow-small);
+  }
+  .neo-inset {
+    background: hsl(var(--background));
+    border: 1px solid hsl(var(--border) / 0.7);
+    box-shadow: var(--shadow-inset);
+  }
+  .neo-gold {
+    color: hsl(var(--primary-foreground));
+    background: linear-gradient(145deg, #ffe59a 0%, #f9cd50 49%, #efb432 100%);
+    border: 1px solid hsl(43 90% 73%);
+    box-shadow: var(--shadow-gold);
+  }
+  .neo-gold:hover {
+    filter: saturate(1.1) brightness(1.015);
+  }
+  .neo-control:active,
+  .neo-inset:focus-within {
+    box-shadow: var(--shadow-inset);
+  }
+  .neo-gold:active {
+    box-shadow: inset 2px 3px 7px hsl(35 80% 35% / 0.22);
+  }
+  .neo-progress {
+    box-shadow: var(--shadow-inset);
+    background: hsl(var(--muted));
+  }
+  .neo-progress > div {
+    background: linear-gradient(90deg, #edac29, #ffd761);
+    box-shadow: inset 0 1px 1px hsl(0 0% 100% / 0.55);
+  }
+  .hive-header {
+    background: hsl(var(--background) / 0.94);
+    border-bottom: 1px solid hsl(0 0% 100% / 0.85);
+    box-shadow: 0 4px 20px hsl(32 21% 55% / 0.08);
+    backdrop-filter: blur(16px);
+  }
+  .hero-showcase {
+    background: radial-gradient(ellipse at 70% 18%, #fff5dc 0, transparent 56%),
+      hsl(var(--card));
+    box-shadow:
+      12px 14px 28px hsl(32 21% 55% / 0.2),
+      -12px -12px 28px hsl(0 0% 100% / 0.85),
+      inset 0 1px 0 white;
+    border: 1px solid white;
+  }
+  .hero-orbit {
+    background: conic-gradient(
+      from 215deg,
+      #f0ad2b 0deg,
+      #ffe49a 222deg,
+      #e5ded2 223deg,
+      #f5f1eb 360deg
+    );
+    box-shadow: var(--shadow-raised);
+  }
+  .hero-orbit-inner {
+    background: radial-gradient(circle at 30% 24%, #fffdf5, #f0ebe2 76%);
+    box-shadow:
+      inset 5px 6px 15px hsl(34 20% 55% / 0.17),
+      inset -4px -4px 10px white;
+  }
+}
+
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: hsl(200 17% 12% / 0.4) transparent;
+  scrollbar-color: hsl(35 13% 65%) transparent;
 }
-
-/* WebKit browsers (Chrome, Safari, Edge) */
 .custom-scrollbar::-webkit-scrollbar {
   height: 6px;
+  width: 6px;
 }
-
 .custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
-
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: hsl(200 17% 12% / 0.4);
-  border-radius: 3px;
-  transition: background-color 0.2s ease;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: hsl(200 17% 12% / 0.6);
-}
-
-/* Dark mode scrollbar */
-.dark .custom-scrollbar {
-  scrollbar-color: hsl(195 11% 75% / 0.4) transparent;
-}
-
-.dark .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: hsl(195 11% 75% / 0.4);
-}
-
-.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: hsl(195 11% 75% / 0.6);
+  background: hsl(35 13% 65%);
+  border-radius: 6px;
 }
 
 /* Brand logos infinite scroll animation */
@@ -175,11 +192,26 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  button:enabled, a[href] {
-    transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+  button:enabled,
+  a[href] {
+    transition-property: color, background-color, border-color, box-shadow,
+      opacity, scale;
     transition-duration: 140ms;
   }
-  button:enabled:active, a[href]:active {
+  button:enabled:active,
+  a[href]:active {
     scale: 0.985;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+  .animate-scroll,
+  .animate-marquee {
+    animation: none;
   }
 }

@@ -11,7 +11,7 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
     "@type":"ListItem",position:index+1,name:item.label,item:item.href?new URL(item.href,"https://www.hivebuying.com").href:undefined
   }))};
   return (
-    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-foreground/50">
+    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
       {items.map((item, i) => (
         <span key={i} className="flex items-center gap-1">

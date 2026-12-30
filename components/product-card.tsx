@@ -37,9 +37,9 @@ function ProductCardComponent({
 
   return (
     <>
-      <div className="flex flex-col overflow-hidden rounded-2xl border-2 border-border bg-card transition hover:shadow-lg sm:flex-row">
+      <div className="flex h-full flex-col overflow-hidden rounded-[1.5rem] neo-surface p-3">
         {/* Left: Product image slider */}
-        <div className="relative h-64 bg-accent/20 p-4 sm:h-auto sm:w-64 sm:min-h-[260px]">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl neo-inset p-1.5">
           <ProductImageSlider
             images={images}
             productName={product.name}
@@ -48,25 +48,25 @@ function ProductCardComponent({
         </div>
 
         {/* Right: Stats and info */}
-        <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+        <div className="flex flex-1 flex-col justify-between px-2 pb-2 pt-4 sm:px-3">
           {/* Product name and brand */}
           <div>
             <div className="flex items-start justify-between gap-2">
               <div>
-                <Link href={`/groups/${product.id}`} className="text-lg font-bold text-foreground hover:underline sm:text-xl">{product.name}</Link>
+                <Link href={`/groups/${product.id}`} className="text-xl font-semibold hover:underline">{product.name}</Link>
                 {product.brand && (
-                  <p className="text-sm text-foreground/50">{product.brand}</p>
+                  <p className="text-sm text-muted-foreground">{product.brand}</p>
                 )}
               </div>
             </div>
 
             {/* Stats row */}
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1.5 rounded-full bg-foreground/5 px-3 py-1 text-xs font-medium text-foreground/70">
+              <div className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-foreground/85">
                 <Users className="h-3.5 w-3.5" />
                 Group target: {product.target_group_size}
               </div>
-              <div className="flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
+              <div className="flex items-center gap-1.5 rounded-full bg-emerald-100/70 px-3 py-1 text-xs font-medium text-emerald-800">
                 <Users className="h-3.5 w-3.5" />
                 {memberCount} interested
               </div>
@@ -74,7 +74,7 @@ function ProductCardComponent({
 
             {/* Discount label */}
             {product.discount_label && (
-              <div className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-amber-700">
+              <div className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-honey-ink">
                 <Tag className="h-4 w-4" />
                 {product.discount_label}
               </div>
@@ -82,22 +82,22 @@ function ProductCardComponent({
 
             {/* Description */}
             {product.description && (
-              <p className="mt-2 text-sm text-foreground/60 line-clamp-2">
+              <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
                 {product.description}
               </p>
             )}
 
             {/* Trust icons */}
             <div className="mt-3 flex items-center gap-3">
-              <div className="flex items-center gap-1 text-xs text-foreground/40">
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Shield className="h-3.5 w-3.5" />
                 Verified
               </div>
-              <div className="flex items-center gap-1 text-xs text-foreground/40">
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Lock className="h-3.5 w-3.5" />
                 Secure
               </div>
-              <div className="flex items-center gap-1 text-xs text-foreground/40">
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <BadgeCheck className="h-3.5 w-3.5" />
                 Trusted
               </div>
@@ -108,7 +108,7 @@ function ProductCardComponent({
           <div className="mt-4 flex flex-wrap gap-2">
             <Button
               onClick={() => setShowIntent(true)}
-              className="rounded-full border-2 border-foreground bg-foreground px-6 text-sm font-semibold text-background hover:bg-background hover:text-foreground"
+              className="rounded-full px-4 text-sm font-semibold"
             >
               Team up to buy
             </Button>

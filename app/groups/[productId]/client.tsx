@@ -4,6 +4,7 @@ import { recordProductActivity } from "@/lib/product-activity";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ProgressRing } from "@/components/progress-ring";
 import { IntentModal } from "@/components/intent-modal";
 import {
   GroupDetail,
@@ -12,7 +13,7 @@ import {
   countryName,
 } from "@/lib/groups";
 import { useUnreadMessages } from "@/hooks/use-unread-messages";
-import { CalendarDays, MapPin, Users } from "lucide-react";
+import { CalendarDays, MapPin } from "lucide-react";
 export function GroupPageClient({
   productId,
   productName,
@@ -56,16 +57,16 @@ export function GroupPageClient({
   }
   return (
     <>
-      <div className="mt-5 rounded-2xl border bg-card p-5 sm:p-6">
+      <div className="neo-surface mt-5 rounded-[1.5rem] p-5 sm:p-6">
         {group ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">Your buying group</h2>
-              <span className="rounded-full bg-amber-400/15 px-3 py-1 text-xs font-medium text-amber-300">
+              <span className="neo-control rounded-full px-3 py-1.5 text-xs font-semibold text-honey-ink">
                 {GROUP_STATUSES[group.status]}
               </span>
             </div>
-            <div className="mt-4 flex flex-wrap gap-4 text-sm text-foreground/70">
+            <div className="mt-4 flex flex-wrap gap-4 text-sm text-foreground/85">
               <span className="flex items-center gap-1.5">
                 <CalendarDays size={16} />
                 {TIMELINES[group.buying_timeline]}
@@ -79,25 +80,36 @@ export function GroupPageClient({
                   .filter(Boolean)
                   .join(", ") || "Any location"}
               </span>
-              <span className="flex items-center gap-1.5">
-                <Users size={16} />
-                {group.member_count} / {group.target_size} buyers
-              </span>
             </div>
-            <div className="mt-4 h-2 rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-amber-400"
-                style={{
-                  width: `${Math.min(100, (group.member_count / group.target_size) * 100)}%`,
-                }}
+            <div className="neo-inset mt-4 flex items-center gap-4 rounded-2xl p-3 sm:p-4">
+              <ProgressRing
+                value={group.member_count}
+                target={group.target_size}
+                className="w-16 sm:w-20"
               />
+              <div className="min-w-0 flex-1">
+                <p className="text-2xl font-semibold tabular-nums tracking-tight">
+                  {group.member_count}{" "}
+                  <span className="text-base font-medium text-muted-foreground">
+                    of {group.target_size} buyers
+                  </span>
+                </p>
+                <div className="neo-progress mt-2 h-2.5 rounded-full">
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${Math.min(100, (group.member_count / group.target_size) * 100)}%`,
+                    }}
+                  />
+                </div>
+                {group.closes_at && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Target date{" "}
+                    {new Date(group.closes_at).toLocaleDateString("en-IN")}
+                  </p>
+                )}
+              </div>
             </div>
-            {group.closes_at && (
-              <p className="mt-2 text-xs text-foreground/60">
-                Target date{" "}
-                {new Date(group.closes_at).toLocaleDateString("en-IN")}
-              </p>
-            )}
             <div className="mt-5 flex flex-wrap gap-2">
               <Button
                 variant="outline"

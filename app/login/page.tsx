@@ -32,35 +32,35 @@ export const metadata: Metadata = { robots: {index:false, follow:false},
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ redirect?: string }> }) {
   const { redirect } = await searchParams;
   return (
-    <div className="grid min-h-svh lg:grid-cols-2">
+    <div className="grid min-h-svh pb-24 lg:grid-cols-2 lg:pb-0">
       <div className="flex flex-col gap-4 p-6 md:p-10">
         <div className="flex justify-center gap-2 md:justify-start">
           <Link href="/" className="flex items-center gap-2 font-medium">
             <img
               src="/hive-buying-black-logo.svg"
               alt="HiveBuying logo"
-              className="h-8 w-auto object-contain invert"
+              className="h-10 w-auto object-contain"
             />
           </Link>
         </div>
         <div className="flex flex-1 items-center justify-center">
-          <div className="w-full max-w-xs">
+          <div className="neo-surface w-full max-w-[420px] rounded-[2rem] p-6 sm:p-9">
             <AuthForm mode="login" redirectTo={redirect} />
           </div>
         </div>
       </div>
-      <div className="relative hidden bg-neutral-900 lg:flex lg:flex-col lg:items-center lg:justify-center lg:p-12">
+      <div className="relative hidden lg:flex lg:flex-col lg:items-center lg:justify-center lg:p-12 lg:my-5 lg:mr-5 lg:rounded-[2rem] neo-surface">
         <div className="max-w-md space-y-8">
-          <h2 className="text-2xl font-bold text-white">
+          <h2 className="text-3xl font-semibold tracking-tight text-foreground">
             What our buyers say
           </h2>
           <div className="space-y-6">
             {testimonials.map((t, i) => (
               <div
                 key={i}
-                className="rounded-2xl bg-black/40 p-5 backdrop-blur-sm"
+                className="neo-control rounded-2xl p-5"
               >
-                <p className="text-sm leading-relaxed text-white/90">
+                <p className="text-sm leading-relaxed text-foreground">
                   &ldquo;{t.quote}&rdquo;
                 </p>
                 <div className="mt-4 flex items-center gap-3">
@@ -70,8 +70,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                     className="h-10 w-10 rounded-full object-cover"
                   />
                   <div>
-                    <p className="text-sm font-semibold text-white">{t.name}</p>
-                    <p className="text-xs text-white/60">{t.product} Buyer</p>
+                    <p className="text-sm font-semibold text-foreground">{t.name}</p>
+                    <p className="text-xs text-muted-foreground">{t.product} Buyer</p>
                   </div>
                 </div>
               </div>

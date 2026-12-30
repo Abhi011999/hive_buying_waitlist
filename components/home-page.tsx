@@ -1,173 +1,160 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  UsersRound,
+  BadgeCheck,
+  Smartphone,
+} from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
-import HowItWorks from "@/components/how-it-works";
-import Particles from "@/components/ui/particles";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
+import HowItWorks from "@/components/how-it-works";
 import { PopularProducts } from "@/components/popular-products";
 import { BrandLogos } from "@/components/brand-logos";
 import { BrandGallery } from "@/components/brand-gallery";
-import TextBlur from "@/components/ui/text-blur";
-import { FlipWords } from "@/components/ui/flip-words";
-import { containerVariants, itemVariants } from "@/lib/animation-variants";
+
+const buyers = ["/face-1.webp", "/face-2.webp", "/face-3.webp", "/face-4.webp"];
 
 export default function HomePage() {
-  const users = [
-    {
-      id: 1,
-      image: "/face-1.webp",
-    },
-    {
-      id: 2,
-      image: "/face-2.webp",
-    },
-    {
-      id: 3,
-      image: "/face-3.webp",
-    },
-    {
-      id: 4,
-      image: "/face-4.webp",
-    },
-  ];
-
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center overflow-x-clip">
+    <main className="min-h-screen overflow-x-clip">
       <Header />
-
-      {/* Hero Section with Background Image */}
-      <section className="relative w-full min-h-screen flex items-center justify-center">
-        {/* Background Image - Landscape for desktop, Portrait for mobile */}
-        <picture className="absolute inset-0">
-          <source media="(max-width: 767px)" srcSet="/hero-portrait.webp" />
-          <img src="/hero-landscape.webp" alt="" fetchPriority="high"
-            className="h-full w-full object-cover object-center" />
-        </picture>
-
-        {/* Black overlay for better text readability */}
-        <div className="absolute inset-0 bg-black/65" />
-
-        {/* Content */}
-        <div className="relative z-10 flex flex-col items-center px-6 sm:px-8 lg:px-16 xl:px-24 py-32 w-full max-w-6xl">
-          <motion.div
-            className="flex w-full max-w-4xl flex-col gap-1 sm:gap-2"
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            <motion.div variants={itemVariants}>
-              <h1 className="text-center text-4xl font-medium tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl text-white">
-                <FlipWords
-                  words={["Team Up & Pay Less!", "Better Together!", "Enjoy Savings with Strangers!"]}
-                  duration={3000}
-                  className="text-white"
-                />
-              </h1>
-            </motion.div>
-
-            <motion.div variants={itemVariants}>
-              <TextBlur
-                className="mx-auto max-w-[38rem] pt-2 text-center text-base sm:text-lg md:text-xl text-white/90"
-                text="We help you pay less by not buying alone."
-                duration={0.8}
-              />
-            </motion.div>
-
-            <motion.div variants={itemVariants}>
-              <TextBlur
-                className="mx-auto max-w-[38rem] pt-1 text-center text-sm sm:text-base md:text-lg text-white/80"
-                text="When people who want the same product come together and buy as a group, everyone gets a better price than buying alone."
-                duration={0.8}
-              />
-            </motion.div>
-          </motion.div>
-
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="mt-8 sm:mt-10"
-          >
-            <motion.div
-              variants={itemVariants}
-              className="flex flex-row items-center justify-center mb-2 gap-1"
-            >
-              {users.map((user) => (
-                <img
-                  key={user.id}
-                  src={user.image}
-                  alt={`User ${user.id}`}
-                  className="h-10 w-10 sm:h-12 sm:w-12 rounded-full border-2 border-white object-cover -ml-3 first:ml-0"
+      <section className="mx-auto grid w-full max-w-[1320px] items-center gap-7 px-5 pb-12 pt-24 sm:gap-10 sm:px-8 sm:pb-16 sm:pt-32 lg:grid-cols-[1fr_0.97fr] lg:gap-16 lg:px-12 lg:pb-14 lg:pt-36">
+        <div className="min-w-0">
+          <div className="neo-control mb-5 inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold text-honey-ink">
+            <UsersRound size={16} aria-hidden="true" />
+            Community buying
+          </div>
+          <h1 className="max-w-xl text-[clamp(3rem,7vw,5.6rem)] font-semibold leading-[.98] tracking-[-0.065em] text-foreground">
+            Team Up &amp;{" "}
+            <span className="block text-honey-ink">Pay Less!</span>
+          </h1>
+          <p className="mt-5 max-w-lg text-xl font-medium leading-snug sm:text-2xl">
+            We help you pay less by not buying alone.
+          </p>
+          <p className="mt-3 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
+            When people who want the same product come together and buy as a
+            group, everyone gets a better price than buying alone.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
+            <Link
+              href="/explore"
+              className="neo-gold inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-4 py-3 text-sm font-semibold sm:px-6 sm:text-base">
+              Explore buying groups <ArrowRight size={19} aria-hidden="true" />
+            </Link>
+            <Link
+              href="#how-it-works"
+              className="neo-control inline-flex min-h-12 items-center justify-center rounded-full px-4 py-3 text-sm font-semibold sm:px-6">
+              How it works
+            </Link>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
+            <div className="flex -space-x-3" aria-hidden="true">
+              {buyers.map((image) => (
+                <Image
+                  key={image}
+                  src={image}
+                  alt=""
+                  width={44}
+                  height={44}
+                  className="h-9 w-9 rounded-full border-[2px] border-background object-cover shadow-soft sm:h-11 sm:w-11 sm:border-[3px]"
                 />
               ))}
-            </motion.div>
-          </motion.div>
-
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="mt-2"
-          >
-            <motion.div
-              variants={itemVariants}
-              className="flex items-center justify-center"
-            >
-              <div className="flex w-fit items-center justify-center rounded-full border border-white/30 bg-white/10 backdrop-blur-sm text-center">
-                <div className="px-4 py-1.5 text-sm sm:text-base font-medium text-white">
-                  🎉 12309+ people already joined
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="mt-6"
-          >
-            <motion.div
-              variants={itemVariants}
-              className="flex items-center justify-center gap-2 text-sm sm:text-base text-white/70"
-            >
-              <p>For any queries, reach out at </p>
-              <Link
-                href="https://wa.link/5vzeno"
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                <FaWhatsapp className="h-5 w-5 sm:h-6 sm:w-6 transition-all duration-200 ease-linear hover:text-white text-white/70" />
-              </Link>
-            </motion.div>
-          </motion.div>
-          <Link href="/explore" className="mt-7 rounded-full bg-white px-7 py-3 text-sm font-semibold text-[#1a2226] shadow-lg hover:bg-white/90">Explore buying groups</Link>
+            </div>
+            <div>
+              <p className="text-sm font-semibold">
+                🎉 12309+ people already joined
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                For any queries,{" "}
+                <Link
+                  href="https://wa.link/5vzeno"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-honey-ink underline-offset-2 hover:underline">
+                  <FaWhatsapp aria-hidden="true" /> reach out to us
+                </Link>
+              </p>
+            </div>
+          </div>
         </div>
+        <Link
+          href="/explore/phones"
+          className="hero-showcase group relative isolate flex min-h-[340px] flex-col overflow-hidden rounded-[2.25rem] p-5 sm:min-h-[480px] sm:p-7 lg:min-h-[510px]">
+          <div className="relative z-10 flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="neo-control grid h-12 w-12 place-items-center rounded-2xl text-honey-ink">
+                <Smartphone size={23} aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold">Phones</p>
+                <p className="text-xs text-muted-foreground">12+ top brands</p>
+              </div>
+            </div>
+            <span className="neo-control grid h-11 w-11 place-items-center rounded-full group-hover:text-honey-ink">
+              <ArrowUpRight size={20} aria-hidden="true" />
+            </span>
+          </div>
+          <div className="relative my-2 flex min-h-0 flex-1 items-center justify-center">
+            <div className="hero-orbit relative aspect-square w-[min(68%,340px)] rounded-full p-[9px] sm:p-3">
+              <div className="hero-orbit-inner absolute inset-[9px] overflow-hidden rounded-full sm:inset-3">
+                <Image
+                  src="/iphones_transparentbg.webp"
+                  alt="Silver, orange and blue phones"
+                  fill
+                  sizes="(max-width: 640px) 260px, 340px"
+                  className="scale-[1.42] object-cover object-[50%_100%] drop-shadow-xl transition-transform duration-500 group-hover:scale-[1.47]"
+                  priority
+                />
+              </div>
+              <span
+                aria-hidden="true"
+                className="absolute right-[13%] top-[6%] h-5 w-5 rounded-full bg-[#fff0be] shadow-gold sm:h-7 sm:w-7"
+              />
+            </div>
+            <div className="neo-surface absolute bottom-0 left-0 flex items-center gap-3 rounded-2xl px-3 py-2.5 sm:bottom-2 sm:px-4 sm:py-3">
+              <span className="neo-gold grid h-10 w-10 place-items-center rounded-xl">
+                <UsersRound size={20} aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-2xl font-semibold tabular-nums leading-none">
+                  17
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Active groups
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="neo-inset relative z-10 mt-4 flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
+            <span className="flex items-center gap-2 text-sm font-medium">
+              <BadgeCheck
+                size={18}
+                className="text-honey-ink"
+                aria-hidden="true"
+              />{" "}
+              170 bought together
+            </span>
+            <span className="text-xs font-semibold text-honey-ink sm:text-sm">
+              Explore phones <span aria-hidden="true">→</span>
+            </span>
+          </div>
+        </Link>
       </section>
 
       <PopularProducts />
-
-      <BrandGallery />
-
-      <BrandLogos />
-
-      <div className="mt-6 sm:mt-8 mb-12 sm:mb-16">
+      <section
+        id="how-it-works"
+        className="mx-auto w-full max-w-[1320px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
         <HowItWorks />
-      </div>
-
-      <Particles
-        quantityDesktop={350}
-        quantityMobile={100}
-        ease={80}
-        color={"#1a2226"}
-        refresh
-      />
-
+      </section>
+      <BrandGallery />
+      <BrandLogos />
       <Footer />
-      {/* <WhatsappFloatingWidget /> */}
     </main>
   );
 }

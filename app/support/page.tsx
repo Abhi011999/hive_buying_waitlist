@@ -50,14 +50,14 @@ export default function SupportPage() {
   };
 
   return (
-    <main className="min-h-screen bg-background pb-20 sm:pb-0">
+    <main className="min-h-screen bg-background pb-20 lg:pb-0">
       <Header />
-      <div className="mx-auto max-w-2xl px-4 pt-24 sm:px-6 sm:pt-28">
+      <div className="mx-auto max-w-2xl px-4 pb-12 pt-24 sm:px-6 sm:pt-28">
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
             Support
           </h1>
-          <p className="mt-2 text-base text-foreground/60">
+          <p className="mt-2 text-base text-muted-foreground">
             Need help? Reach out to our team and we&apos;ll get back to you as soon as possible.
           </p>
         </div>
@@ -68,33 +68,33 @@ export default function SupportPage() {
             href={whatsappLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-4 rounded-2xl border-2 border-green-200 bg-green-50 p-5 transition hover:border-green-300 hover:shadow-md"
+            className="flex items-center gap-4 neo-surface rounded-[1.5rem] p-5 transition hover:border-green-300 hover:shadow-md"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-500 text-white">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-800">
               <MessageCircle className="h-6 w-6" />
             </div>
             <div>
               <p className="font-semibold text-green-800">Chat on WhatsApp</p>
-              <p className="text-sm text-green-600">Get instant support</p>
+              <p className="text-sm text-emerald-800">Get instant support</p>
             </div>
           </a>
 
           <a
             href="mailto:support@hivebuying.com"
-            className="flex items-center gap-4 rounded-2xl border-2 border-border bg-accent/20 p-5 transition hover:border-accent hover:shadow-md"
+            className="flex items-center gap-4 rounded-[1.5rem] neo-surface bg-accent/20 p-5 transition hover:border-accent hover:shadow-md"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Mail className="h-6 w-6" />
             </div>
             <div>
               <p className="font-semibold text-foreground">Email Us</p>
-              <p className="text-sm text-foreground/60">support@hivebuying.com</p>
+              <p className="text-sm text-muted-foreground">support@hivebuying.com</p>
             </div>
           </a>
         </div>
 
         {/* Contact form */}
-        <div className="rounded-2xl border-2 border-border p-6 sm:p-8">
+        <div className="rounded-[1.5rem] neo-surface p-6 sm:p-8">
           <h2 className="mb-6 text-xl font-bold text-foreground">
             Send us a message
           </h2>
@@ -102,12 +102,12 @@ export default function SupportPage() {
           {submitted ? (
             <div className="py-8 text-center">
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-                <Send className="h-8 w-8 text-green-600" />
+                <Send className="h-8 w-8 text-emerald-800" />
               </div>
               <h3 className="text-lg font-semibold text-foreground">
                 Message Sent!
               </h3>
-              <p className="mt-2 text-sm text-foreground/60">
+              <p className="mt-2 text-sm text-muted-foreground">
                 Our team will get back to you within 24 hours.
               </p>
               <Button
@@ -172,7 +172,7 @@ export default function SupportPage() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   rows={4}
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="w-full neo-inset rounded-xl px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   required
                 />
               </div>
@@ -190,7 +190,7 @@ export default function SupportPage() {
 
         {/* FAQ link */}
         <div className="mt-6 text-center">
-          <p className="text-sm text-foreground/50">
+          <p className="text-sm text-muted-foreground">
             Looking for answers?{" "}
             <Link href="/faqs" className="font-medium text-foreground underline underline-offset-4">
               Check our FAQs

@@ -12,7 +12,7 @@ export default async function NotificationsPage() {
       <Header />
       <div className="mx-auto max-w-3xl px-4 pb-24 pt-28">
         <h1 className="text-3xl font-bold">Notifications</h1>
-        <p className="mb-6 mt-2 text-foreground/60">
+        <p className="mb-6 mt-2 text-muted-foreground">
           Updates from your buying groups.
         </p>
         {error ? (

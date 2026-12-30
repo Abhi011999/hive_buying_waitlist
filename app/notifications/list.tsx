@@ -36,8 +36,8 @@ export function NotificationList({ items }: { items: Item[] }) {
       {list.map((item) => (
         <div
           key={item.group_id}
-          className="flex items-center gap-4 rounded-xl border bg-card p-4">
-          <div className="rounded-xl bg-amber-300/10 p-3 text-amber-300">
+          className="flex items-center gap-4 rounded-xl neo-surface p-4">
+          <div className="neo-control rounded-xl p-3 text-honey-ink">
             <Bell size={20} />
           </div>
           <Link
@@ -45,7 +45,7 @@ export function NotificationList({ items }: { items: Item[] }) {
             className="flex-1"
             onClick={() => void mark(item)}>
             <p className="font-semibold">{item.product}</p>
-            <p className="text-sm text-foreground/70">
+            <p className="text-sm text-foreground/85">
               {GROUP_STATUSES[item.status]}
             </p>
           </Link>
@@ -53,7 +53,7 @@ export function NotificationList({ items }: { items: Item[] }) {
             <button
               title="Mark as read"
               onClick={() => void mark(item)}
-              className="flex items-center gap-1 rounded-lg border px-3 py-2 text-xs">
+              className="flex items-center gap-1 neo-control rounded-lg px-3 py-2 text-xs">
               <CheckCircle2 size={14} />
               Mark read
             </button>

@@ -23,7 +23,7 @@ export function AccountAvatar({
   return (
     <span
       aria-hidden="true"
-      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-amber-300/10 font-semibold text-amber-200 ${small ? "h-8 w-8 text-xs" : "h-10 w-10 text-sm"}`}>
+      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-accent/65 font-semibold text-honey-ink shadow-inset ${small ? "h-8 w-8 text-xs" : "h-10 w-10 text-sm"}`}>
       {initials}
       {safeUrl && failedUrl !== safeUrl && (
         // eslint-disable-next-line @next/next/no-img-element -- User avatars come from external identity providers.

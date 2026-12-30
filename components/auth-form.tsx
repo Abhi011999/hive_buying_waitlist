@@ -140,7 +140,7 @@ export function AuthForm({ mode, className, redirectTo }: AuthFormProps) {
         className={cn("flex flex-col gap-6", className)}
       >
         <div className="flex flex-col items-center gap-2 text-center">
-          <h1 className="text-2xl font-bold">Verify your{" "}
+          <h1 className="text-3xl font-semibold tracking-tight">Verify your{" "}
             {otpMethod === "email" ? "email" : "phone"}
           </h1>
           <p className="text-balance text-sm text-muted-foreground">
@@ -190,7 +190,7 @@ export function AuthForm({ mode, className, redirectTo }: AuthFormProps) {
   return (
     <div className={cn("flex flex-col gap-6", className)}>
       <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="text-2xl font-bold">
+        <h1 className="text-3xl font-semibold tracking-tight">
           {isLogin ? "Welcome back" : "Create an account"}
         </h1>
         <p className="text-balance text-sm text-muted-foreground">
@@ -230,7 +230,7 @@ export function AuthForm({ mode, className, redirectTo }: AuthFormProps) {
 
         {/* Divider */}
         <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
-          <span className="relative z-10 bg-background px-2 text-muted-foreground">
+          <span className="relative z-10 bg-card px-2 text-muted-foreground">
             Or continue with
           </span>
         </div>
@@ -268,7 +268,7 @@ export function AuthForm({ mode, className, redirectTo }: AuthFormProps) {
               <div className="grid gap-2">
                 <Label htmlFor="phone">Phone Number</Label>
                 <div className="flex gap-2">
-                  <div className="flex h-10 items-center rounded-md border border-input bg-background px-3 text-sm text-muted-foreground">
+                  <div className="flex h-10 items-center neo-inset rounded-xl px-3 text-sm text-muted-foreground">
                     +91
                   </div>
                   <Input

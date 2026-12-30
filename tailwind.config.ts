@@ -1,4 +1,4 @@
-import type { Config } from "tailwindcss"
+import type { Config } from "tailwindcss";
 
 const config = {
   darkMode: ["class"],
@@ -19,6 +19,7 @@ const config = {
     },
     extend: {
       colors: {
+        honey: { DEFAULT: "hsl(var(--honey))", ink: "hsl(var(--honey-ink))" },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -59,6 +60,12 @@ const config = {
           base: "hsl(var(--theme-base))",
         },
       },
+      boxShadow: {
+        raised: "var(--shadow-raised)",
+        soft: "var(--shadow-small)",
+        inset: "var(--shadow-inset)",
+        gold: "var(--shadow-gold)",
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
@@ -90,6 +97,6 @@ const config = {
     },
   },
   plugins: [require("tailwindcss-animate")],
-} satisfies Config
+} satisfies Config;
 
-export default config
+export default config;

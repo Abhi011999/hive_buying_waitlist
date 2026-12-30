@@ -81,7 +81,7 @@ export default async function BlogPostPage({
   };
 
   return (
-    <main className="flex min-h-screen flex-col bg-background pb-20 sm:pb-0">
+    <main className="flex min-h-screen flex-col bg-background pb-20 lg:pb-0">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -101,7 +101,7 @@ export default async function BlogPostPage({
           <h1 className="text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem]">
             {post.title}
           </h1>
-          <div className="mt-4 flex items-center gap-3 text-sm text-foreground/40">
+          <div className="mt-4 flex items-center gap-3 text-sm text-muted-foreground">
             <span>{formatDate(post.date)}</span>
             <span aria-hidden>•</span>
             <span>{post.readTime}</span>
@@ -120,11 +120,11 @@ export default async function BlogPostPage({
         </div>
 
         {/* CTA */}
-        <div className="mt-12 rounded-2xl border-2 border-border bg-card p-6 sm:p-8">
+        <div className="mt-12 rounded-[1.5rem] neo-surface p-6 sm:p-8">
           <h2 className="text-xl font-bold text-foreground sm:text-2xl">
             Ready to buy together and pay less?
           </h2>
-          <p className="mt-2 text-foreground/60">
+          <p className="mt-2 text-muted-foreground">
             Explore products, join a group with buyers who want the same thing,
             and unlock better prices through collective demand.
           </p>
@@ -140,7 +140,7 @@ export default async function BlogPostPage({
         <div className="mt-10">
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 text-sm font-medium text-foreground/60 transition hover:text-foreground"
+            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to all articles
@@ -163,7 +163,7 @@ export default async function BlogPostPage({
                   <h3 className="text-sm font-semibold leading-snug text-foreground transition group-hover:text-accent">
                     {r.title}
                   </h3>
-                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-foreground/50 transition group-hover:text-accent">
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition group-hover:text-accent">
                     Read
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </span>

@@ -14,7 +14,7 @@ const FigtreeFont = Figtree({ subsets: ["latin"] });
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor:"#1a2226",
+  themeColor:"#f1ede7",
   viewportFit: "cover",
 };
 
@@ -33,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* Google Tag Manager - load after interactive */}
         <Script
