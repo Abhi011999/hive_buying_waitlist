@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Send } from "lucide-react";
+import { Send, BadgeCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ type Message = {
   content: string;
   created_at: string;
   user_id: string;
+  is_hive_leader?: boolean;
   profiles?: { full_name: string | null; avatar_url: string | null } | null;
 };
 export function MessageBoard({
@@ -271,15 +272,22 @@ export function MessageBoard({
           </p>
         ) : (
           (pending ? [...messages, pending] : messages).map((m) => {
-            const own = m.user_id === currentUserId;
+            const own = m.user_id === currentUserId && !m.is_hive_leader;
             return (
               <div key={m.id} className={`flex ${own ? "justify-end" : ""}`}>
                 <div
-                  className={`max-w-[85%] break-words rounded-xl px-4 py-2 ${own ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
-                  {!own && (
-                    <p className="text-xs font-semibold opacity-75">
-                      {m.profiles?.full_name || "Buyer"}
+                  className={`max-w-[85%] break-words rounded-xl px-4 py-2 ${m.is_hive_leader ? "border border-amber-400/45 bg-amber-400/10" : own ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+                  {m.is_hive_leader ? (
+                    <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold">
+                      <BadgeCheck size={15} className="text-amber-500" />
+                      HiveBuying Group Leader
                     </p>
+                  ) : (
+                    !own && (
+                      <p className="text-xs font-semibold opacity-75">
+                        {m.profiles?.full_name || "Buyer"}
+                      </p>
+                    )
                   )}
                   <p className="text-sm">{m.content}</p>
                   <p

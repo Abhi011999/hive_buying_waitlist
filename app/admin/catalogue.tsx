@@ -12,7 +12,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Pencil, Package } from "lucide-react";
+import { Plus, Pencil, Package, ChevronRight, ArrowLeft } from "lucide-react";
+import type { Group } from "./dashboard";
+import { CompactGroupList } from "./group-list";
 type Product = {
   id: string;
   name: string;
@@ -40,12 +42,26 @@ const blank: Product = {
   subcategory_id: null,
   target_group_size: 10,
 };
-export function AdminCatalogue({ onChange }: { onChange: () => void }) {
+export function AdminCatalogue({
+  onChange,
+  groups,
+  onOpen,
+}: {
+  onChange: () => void;
+  groups: Group[];
+  onOpen: (group: Group) => void;
+}) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const recent = [...groups].sort(
+    (a, b) => Date.parse(b.created_at || "") - Date.parse(a.created_at || ""),
+  );
   const [data, setData] = useState<Catalogue | null>(null);
   const [query, setQuery] = useState("");
   const [product, setProduct] = useState<Product | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
+  const selectedProduct = data?.products.find((p) => p.id === selected);
+  const selectedGroups = recent.filter((g) => g.product_id === selected);
   async function load() {
     try {
       const res = await fetch("/api/admin?catalogue=1");
@@ -98,56 +114,127 @@ export function AdminCatalogue({ onChange }: { onChange: () => void }) {
           Add product
         </Button>
       </div>
-      <Input
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search products"
-        className="mb-4 max-w-sm"
-      />
-      {error && (
-        <button onClick={load}>Could not load catalogue. Retry.</button>
-      )}
-      {!data && !error && (
-        <p className="py-8 text-center text-white/50">Loading products…</p>
-      )}
-      <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
-        {data?.products
-          .filter((p) =>
-            `${p.name} ${p.brand}`.toLowerCase().includes(query.toLowerCase()),
-          )
-          .map((p) => (
-            <div
-              key={p.id}
-              className="flex items-center gap-3 rounded-xl border border-white/10 p-3">
-              <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-white/5">
-                {p.image_url ? (
-                  <img
-                    loading="lazy" decoding="async" src={productImage(p.image_url)}
-                    alt=""
-                    className="h-full w-full object-contain"
-                  />
-                ) : (
-                  <Package size={23} />
-                )}
+      {selectedProduct ? (
+        <section className="space-y-4">
+          <button
+            onClick={() => setSelected(null)}
+            className="flex items-center gap-2 text-sm text-amber-300">
+            <ArrowLeft size={16} /> All products
+          </button>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xl font-semibold">{selectedProduct.name}</h3>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setProduct(selectedProduct)}>
+              <Pencil size={15} /> Edit
+            </Button>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              ["Groups", selectedGroups.length],
+              [
+                "Current buyers",
+                selectedGroups.reduce((sum, g) => sum + g.member_count, 0),
+              ],
+              [
+                "Messages",
+                selectedGroups.reduce((sum, g) => sum + g.messages, 0),
+              ],
+            ].map(([title, count]) => (
+              <div
+                key={title}
+                className="rounded-xl border border-white/10 p-3">
+                <p className="text-xs text-white/55">{title}</p>
+                <p className="mt-1 text-2xl font-semibold">{count}</p>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">{p.name}</p>
-                <p className="text-xs text-white/50">
-                  {data.categories.find((c) => c.id === p.category_id)?.name ||
-                    "Product"}{" "}
-                  · Target {p.target_group_size}
-                </p>
-              </div>
-              <Button
-                size="icon"
-                variant="ghost"
-                aria-label={`Edit ${p.name}`}
-                onClick={() => setProduct(p)}>
-                <Pencil size={16} />
-              </Button>
-            </div>
-          ))}
-      </div>
+            ))}
+          </div>
+          <CompactGroupList groups={selectedGroups} onOpen={onOpen} />
+        </section>
+      ) : (
+        <>
+          <section className="mb-7">
+            <h3 className="mb-3 font-semibold">Recently created groups</h3>
+            <CompactGroupList groups={recent.slice(0, 5)} onOpen={onOpen} />
+          </section>
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="font-semibold">All products</h3>
+            <span className="text-xs text-white/55">
+              {data?.products.length ?? 0} products
+            </span>
+          </div>
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search products"
+            className="mb-4 max-w-sm"
+          />
+          {error && (
+            <button onClick={load}>Could not load catalogue. Retry.</button>
+          )}
+          {!data && !error && (
+            <p className="py-8 text-center text-white/50">Loading products…</p>
+          )}
+          <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+            {data?.products
+              .filter((p) =>
+                `${p.name} ${p.brand}`
+                  .toLowerCase()
+                  .includes(query.toLowerCase()),
+              )
+              .map((p) => {
+                const productGroups = groups.filter(
+                  (g) => g.product_id === p.id,
+                );
+                return (
+                  <div
+                    key={p.id}
+                    className="flex items-center gap-3 rounded-xl border border-white/10 p-3">
+                    <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-white/5">
+                      {p.image_url ? (
+                        <img
+                          loading="lazy"
+                          decoding="async"
+                          src={productImage(p.image_url)}
+                          alt=""
+                          className="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <Package size={23} />
+                      )}
+                    </div>
+                    <button
+                      className="min-w-0 flex-1 text-left"
+                      onClick={() => setSelected(p.id)}>
+                      <p className="flex items-center gap-1 text-sm font-semibold">
+                        {p.name}
+                        <ChevronRight size={14} className="text-amber-300" />
+                      </p>
+                      <p className="text-xs text-white/50">
+                        {data.categories.find((c) => c.id === p.category_id)
+                          ?.name || "Product"}{" "}
+                        · Target {p.target_group_size}
+                      </p>
+                      <p className="mt-1 text-xs text-amber-200">
+                        {productGroups.length} groups ·{" "}
+                        {productGroups.reduce((sum, g) => sum + g.messages, 0)}{" "}
+                        messages
+                      </p>
+                    </button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label={`Edit ${p.name}`}
+                      onClick={() => setProduct(p)}>
+                      <Pencil size={16} />
+                    </Button>
+                  </div>
+                );
+              })}
+          </div>
+        </>
+      )}
       <Dialog
         open={!!product}
         onOpenChange={(open) => {

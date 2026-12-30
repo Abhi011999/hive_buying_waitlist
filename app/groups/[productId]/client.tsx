@@ -1,5 +1,6 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect } from "react";
+import { recordProductActivity } from "@/lib/product-activity";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -17,17 +18,22 @@ export function GroupPageClient({
   productName,
   group,
   autoJoin,
+  signedIn,
 }: {
   productId: string;
   productName: string;
   group: GroupDetail | null;
   autoJoin: boolean;
+  signedIn: boolean;
 }) {
   const router = useRouter();
   const { refetch } = useUnreadMessages();
   const [showIntent, setShowIntent] = useState(autoJoin);
   const [refreshing, startTransition] = useTransition();
   const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    if (signedIn) recordProductActivity(productId, "product_view");
+  }, [productId, signedIn]);
   async function leave() {
     if (!confirm("Leave this buying group?")) return;
     setLeaving(true);

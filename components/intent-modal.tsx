@@ -1,4 +1,5 @@
 "use client";
+import { recordProductActivity } from "@/lib/product-activity";
 import { useState, useEffect, useTransition } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { toast } from "sonner";
@@ -64,6 +65,9 @@ export function IntentModal({
         .then(({ data }) => setAuthenticated(!!data.session));
     }
   }, [open, group]);
+  useEffect(() => {
+    if (open && authenticated) recordProductActivity(productId, "join_opened");
+  }, [open, authenticated, productId]);
   async function submit() {
     if (!timeline) return;
     setLoading(true);
@@ -133,7 +137,14 @@ export function IntentModal({
                   <button
                     type="button"
                     key={key}
-                    onClick={() => setTimeline(key)}
+                    onClick={() => {
+                      setTimeline(key);
+                      recordProductActivity(
+                        productId,
+                        "timeline_selected",
+                        key,
+                      );
+                    }}
                     className={`block w-full rounded-xl border px-4 py-3 text-left text-sm ${timeline === key ? "border-foreground bg-foreground/10 font-semibold" : "border-border"}`}>
                     {label}
                   </button>

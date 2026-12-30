@@ -180,6 +180,7 @@ export default async function GroupPage({
           productName={product.name}
           group={group}
           autoJoin={join === "1" && !group}
+          signedIn={!!user}
         />
 
         {/* Discussion section */}

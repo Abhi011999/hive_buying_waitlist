@@ -8,6 +8,8 @@ import {
   Trash2,
   Users,
   RefreshCw,
+  Send,
+  BadgeCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -33,6 +35,7 @@ type Chat = {
   user_id?: string;
   email?: string | null;
   avatar_url?: string | null;
+  is_hive_leader?: boolean;
   content: string;
   created_at: string;
   removed_at: string | null;
@@ -44,6 +47,7 @@ type Member = {
   avatar_url?: string | null;
   phone?: string | null;
   joined_at: string;
+  messages?: number;
   buying_timeline: Timeline;
   city: string;
   country: string;
@@ -80,14 +84,21 @@ export function GroupPanel({
   group,
   close,
   refresh,
+  initialTab = "Chat",
 }: {
   group: Group;
   close: () => void;
   refresh: () => Promise<void>;
+  initialTab?: "Chat" | "Members" | "Settings";
 }) {
-  const [tab, setTab] = useState("Chat");
+  const [tab, setTab] = useState<string>(initialTab);
   const [chat, setChat] = useState<Chat[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
+  const [membersLoaded, setMembersLoaded] = useState(false);
+  const [sending, setSending] = useState(false);
+  const canPost = ["open", "target_reached", "coordinating"].includes(
+    group.status,
+  );
   const [more, setMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -99,6 +110,8 @@ export function GroupPanel({
 
   const [reload, setReload] = useState(0);
   const [cursor, setCursor] = useState<Chat | null>(null);
+  const memberVersion = tab === "Members" ? group.member_count : 0;
+  const chatVersion = tab === "Chat" && !cursor ? group.messages : 0;
   useEffect(() => {
     if (tab === "Settings") return;
     const abort = new AbortController();
@@ -120,12 +133,16 @@ export function GroupPanel({
         if (abort.signal.aborted) return;
         if (tab === "Members") {
           setMembers(rows);
+          setMembersLoaded(true);
           return;
         }
+        const box = list.current;
         anchor.current =
-          cursor && list.current
-            ? list.current.scrollHeight - list.current.scrollTop
-            : null;
+          cursor && box
+            ? box.scrollHeight - box.scrollTop
+            : box && box.scrollHeight - box.scrollTop - box.clientHeight > 60
+              ? -1
+              : null;
         const chronological = rows.reverse();
         setChat((prev) =>
           cursor ? [...chronological, ...prev] : chronological,
@@ -139,13 +156,39 @@ export function GroupPanel({
         if (!abort.signal.aborted) setLoading(false);
       });
     return () => abort.abort();
-  }, [group.id, tab, cursor, reload]);
+  }, [group.id, tab, cursor, reload, memberVersion, chatVersion]);
   useLayoutEffect(() => {
     const box = list.current;
     if (box && anchor.current !== -1)
       box.scrollTop = box.scrollHeight - (anchor.current ?? 0);
     anchor.current = -1;
   }, [chat]);
+  async function sendMessage(content: string) {
+    if (sending || !canPost) return false;
+    setSending(true);
+    try {
+      const response = await fetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "sendMessage", id: group.id, content }),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        toast.error(body?.error || "Could not send message.");
+        if (response.status === 409) await refresh();
+        return false;
+      }
+      setCursor(null);
+      setReload((value) => value + 1);
+      void refresh();
+      return true;
+    } catch {
+      toast.error("Could not send message. Your draft is preserved.");
+      return false;
+    } finally {
+      setSending(false);
+    }
+  }
   async function confirmChange() {
     if (!change || saving) return;
     setSaving(true);
@@ -195,7 +238,7 @@ export function GroupPanel({
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open && !saving) close();
+        if (!open && !saving && !sending) close();
       }}>
       <DialogContent
         className="flex h-[min(90dvh,760px)] w-[96vw] max-w-3xl flex-col gap-0 overflow-hidden rounded-2xl border-white/10 bg-[#182125] p-0 text-sm text-white shadow-2xl"
@@ -217,6 +260,32 @@ export function GroupPanel({
               .filter(Boolean)
               .join(" · ")}
           </DialogDescription>
+          <div className="grid grid-cols-3 gap-2 pt-3">
+            {[
+              [
+                "Current buyers",
+                membersLoaded && tab === "Members"
+                  ? members.length
+                  : group.member_count,
+              ],
+              ["Target buyers", group.target_size],
+              ["Messages", group.messages],
+            ].map(([label, value]) => (
+              <div
+                key={label}
+                className="rounded-xl border border-white/10 bg-[#192328] px-3 py-2">
+                <p className="text-[11px] text-white/60">{label}</p>
+                <p className="mt-1 text-xl font-semibold tabular-nums">
+                  {value}
+                </p>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-white/50">
+            Created{" "}
+            {group.created_at ? day.format(new Date(group.created_at)) : "—"} ·
+            Group {group.id.slice(0, 8)}
+          </p>
         </DialogHeader>
         <div className="flex shrink-0 border-b border-white/10 bg-[#222e33] px-2">
           {tabs.map(([name, Icon]) => (
@@ -260,7 +329,7 @@ export function GroupPanel({
                   Earlier messages
                 </button>
               )}
-              {loading && (
+              {loading && !chat.length && (
                 <p role="status" className="p-4 text-center text-white/60">
                   Loading conversation…
                 </p>
@@ -282,6 +351,7 @@ export function GroupPanel({
                   divider ||
                   (previous.user_id || previous.author) !==
                     (m.user_id || m.author) ||
+                  !!previous.is_hive_leader !== !!m.is_hive_leader ||
                   stamp.valueOf() - Date.parse(previous.created_at) > 300000;
                 return (
                   <div key={m.id}>
@@ -303,12 +373,18 @@ export function GroupPanel({
                           />
                         )}
                       </div>
-                      <div className="min-w-0 max-w-[75%] rounded-2xl rounded-tl-sm bg-[#2a393f] px-3.5 py-2">
+                      <div
+                        className={`min-w-0 max-w-[75%] rounded-2xl rounded-tl-sm px-3.5 py-2 ${m.is_hive_leader ? "border border-amber-300/25 bg-amber-300/10" : "bg-[#2a393f]"}`}>
                         {start && (
                           <div className="mb-1">
                             <p className="break-words text-xs font-semibold text-amber-200">
                               {m.author}
                             </p>
+                            {m.is_hive_leader && (
+                              <p className="flex items-center gap-1 text-xs text-amber-200">
+                                <BadgeCheck size={14} /> HiveBuying Group Leader
+                              </p>
+                            )}
                             {m.email && m.email !== m.author && (
                               <p className="break-all text-xs text-white/70">
                                 {m.email}
@@ -339,6 +415,13 @@ export function GroupPanel({
                 );
               })}
             </div>
+            {canPost ? (
+              <LeaderComposer send={sendMessage} sending={sending} />
+            ) : (
+              <p className="border-t border-white/10 px-5 py-3 text-center text-xs text-white/60">
+                Discussion is closed. Change its status to resume replies.
+              </p>
+            )}
             <div className="flex items-center justify-between border-t border-white/10 px-5 py-3 text-xs text-white/60">
               Moderator view · IST
               <div className="flex gap-4">
@@ -369,6 +452,23 @@ export function GroupPanel({
         )}
         {tab === "Members" && (
           <div className="min-h-0 overflow-y-auto px-5 py-2">
+            {membersLoaded && (
+              <div className="flex items-center justify-between py-3">
+                <p className="text-sm font-semibold">
+                  {members.length} current{" "}
+                  {members.length === 1 ? "buyer" : "buyers"}
+                </p>
+                <button
+                  className="flex items-center gap-1 text-xs text-amber-300"
+                  onClick={() => {
+                    setReload((value) => value + 1);
+                    void refresh();
+                  }}
+                  disabled={loading}>
+                  <RefreshCw size={14} /> Refresh
+                </button>
+              </div>
+            )}
             {loading && <p className="py-5">Loading members…</p>}
             {!loading && !members.length && !error && (
               <p className="py-5">No current members</p>
@@ -388,6 +488,9 @@ export function GroupPanel({
                     {countryName(m.country)} · Joined{" "}
                     {day.format(new Date(m.joined_at))}
                   </p>
+                  <p className="mt-1 text-xs text-amber-200">
+                    {m.messages ?? 0} messages sent in this group
+                  </p>
                 </div>
               </div>
             ))}
@@ -401,7 +504,7 @@ export function GroupPanel({
                 ? `Target date · ${day.format(new Date(group.closes_at))}`
                 : "No deadline"}
             </p>
-            <h3 className="mt-6 text-lg font-semibold">Change group status</h3>
+            <h3 className="mt-6 text-lg font-semibold">Group lifecycle</h3>
             <p className="mb-4 text-white/60">
               Currently {GROUP_STATUSES[group.status].toLowerCase()}
             </p>
@@ -424,7 +527,9 @@ export function GroupPanel({
                       onChange={() => setChoice(s)}
                     />
                     <span>
-                      {GROUP_STATUSES[s]}
+                      {s === "coordinating"
+                        ? "Start coordination"
+                        : GROUP_STATUSES[s]}
                       <span className="mt-1 block text-xs text-white/60">
                         {effects[s]}
                       </span>
@@ -499,5 +604,47 @@ export function GroupPanel({
         </Dialog>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function LeaderComposer({
+  send,
+  sending,
+}: {
+  send: (content: string) => Promise<boolean>;
+  sending: boolean;
+}) {
+  const [draft, setDraft] = useState("");
+  return (
+    <form
+      className="shrink-0 border-t border-white/10 bg-[#222e33] px-4 py-3"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        const content = draft.trim();
+        if (!content || sending) return;
+        if (await send(content))
+          setDraft((current) => (current === draft ? "" : current));
+      }}>
+      <p className="mb-2 flex items-center gap-1.5 text-xs text-amber-200">
+        <BadgeCheck size={15} /> Reply as HiveBuying Group Leader
+      </p>
+      <div className="flex items-end gap-2">
+        <textarea
+          aria-label="Group leader message"
+          className="min-w-0 flex-1 resize-none rounded-xl border border-white/10 bg-[#182125] p-3 text-base text-white outline-none focus:border-amber-300/60 sm:text-sm"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="Send an update to the group…"
+          rows={2}
+          maxLength={1000}
+        />
+        <button
+          className={primary + " flex items-center gap-2"}
+          disabled={sending || !draft.trim()}>
+          <Send size={16} />
+          {sending ? "Sending" : "Send"}
+        </button>
+      </div>
+    </form>
   );
 }

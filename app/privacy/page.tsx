@@ -83,6 +83,7 @@ export default function PrivacyPage() {
                   <li>IP address, browser type, operating system, device ID, and app version.</li>
                   <li>We use Vercel to estimate city, region and country from your IP address. We keep your signup country with your account. We keep the latest approximate sign-in location with your account. We use Upstash to retain the latest signed-in IP for up to seven days. Admins see the approximate location.</li>
                   <li>Pages visited, clicks, time spent, and group participation patterns.</li>
+                  <li>When you sign in, we record product views, buying preference forms you open, and purchase timelines you select. Authorized HiveBuying admins can view these account-linked activity records to manage buying groups and assist buyers.</li>
                   <li>Cookies, analytics identifiers, and referral source data.</li>
                 </ul>
 

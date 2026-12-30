@@ -21,12 +21,14 @@ import {
   GroupStatus,
   Timeline,
 } from "@/lib/groups";
-import { AccountAvatar } from "./account-avatar";
+import { AdminUsers } from "./users-panel";
 import { GroupPanel } from "./group-panel";
 import { AdminCatalogue } from "./catalogue";
 export type Group = {
   id: string;
   product: string;
+  product_id: string;
+  created_at: string;
   category: string;
   timeline: Timeline;
   city: string;
@@ -49,15 +51,6 @@ type Snapshot = {
   intent: { timeline: Timeline; count: number }[];
   daily: { day: string; users: number; joins: number }[];
   groups: Group[];
-  recent_users: {
-    id: string;
-    email: string | null;
-    name?: string;
-    avatar_url?: string | null;
-    phone: string | null;
-    created_at: string;
-    country: string;
-  }[];
   tickets: {
     id: string;
     name: string;
@@ -100,41 +93,11 @@ export default function AdminDashboard({
   const [category, setCategory] = useState("");
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<Group | null>(null);
+  const [groupTab, setGroupTab] = useState<"Chat" | "Members" | "Settings">(
+    "Members",
+  );
   const loadedDays = useRef(initial ? 30 : null);
   const generation = useRef(0);
-  const [locations, setLocations] = useState<
-    Record<
-      string,
-      {
-        city: string | null;
-        region: string | null;
-        country: string;
-        seen: string;
-      }
-    >
-  >({});
-  const [locationsFailed, setLocationsFailed] = useState(false);
-  useEffect(() => {
-    if (tab !== "Users" || !data?.recent_users.length) return;
-    const controller = new AbortController();
-    const params = new URLSearchParams({ locations: "1" });
-    for (const user of data.recent_users) params.append("id", user.id);
-    fetch(`/api/admin?${params}`, { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error();
-        return res.json();
-      })
-      .then((rows) => {
-        if (!controller.signal.aborted) {
-          setLocations(rows);
-          setLocationsFailed(false);
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setLocationsFailed(true);
-      });
-    return () => controller.abort();
-  }, [tab, data]);
   const load = useCallback(async () => {
     const version = ++generation.current;
     setLoading(true);
@@ -177,7 +140,11 @@ export default function AdminDashboard({
   const activeGroup = selected
     ? data?.groups.find((g) => g.id === selected.id) || selected
     : null;
-  function openGroup(group: Group) {
+  function openGroup(
+    group: Group,
+    initialTab: "Chat" | "Members" | "Settings" = "Members",
+  ) {
+    setGroupTab(initialTab);
     setSelected(group);
   }
   const navigation = [
@@ -265,15 +232,16 @@ export default function AdminDashboard({
                   "Buying groups":
                     "Select a group to read chat, view members or manage its status.",
                   Users:
-                    "Signup country and approximate location at last sign-in",
+                    "Account details, membership history and product interactions",
                   Support: "Recent requests from buyers",
-                  Catalogue: "Manage products and categories",
+                  Catalogue:
+                    "Recent groups, product activity and catalogue management",
                 }[tab]
               }
             </p>
           </div>
           <div className="flex gap-2">
-            {(tab === "Overview" || tab === "Users") && (
+            {tab === "Overview" && (
               <select
                 aria-label="Reporting window"
                 value={days}
@@ -600,7 +568,7 @@ export default function AdminDashboard({
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            openGroup(g);
+                            openGroup(g, "Chat");
                           }}
                           aria-label={`View chat for ${g.product}`}
                           className="flex items-center gap-2 rounded-lg bg-amber-300/10 px-2 py-2 text-amber-300 transition hover:bg-amber-300/20">
@@ -621,86 +589,19 @@ export default function AdminDashboard({
             </div>
           </section>
         )}
-        {tab === "Catalogue" && <AdminCatalogue onChange={() => void load()} />}
+        {tab === "Catalogue" && (
+          <AdminCatalogue
+            onChange={() => void load()}
+            groups={data?.groups || []}
+            onOpen={openGroup}
+          />
+        )}
         {tab === "Users" && (
-          <section className={`${panel} overflow-hidden`}>
-            <div className="p-5">
-              <h2 className="font-semibold">Recent accounts</h2>
-              <p className="mt-1 text-xs text-white/50">
-                Latest 50 signups in this period · Approximate IP location ·
-                Times in IST
-              </p>
-            </div>
-            <div className="overflow-auto">
-              <table className="w-full min-w-[560px] text-left text-sm">
-                <thead className="border-y border-white/10 text-white/50">
-                  <tr>
-                    {[
-                      "Account",
-                      "Signup country",
-                      "Latest location",
-                      "Joined",
-                    ].map((h) => (
-                      <th key={h} className="p-4 font-medium">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {data?.recent_users.map((u) => (
-                    <tr key={u.id} className="border-b border-white/5">
-                      <td className="p-4">
-                        <div className="flex items-center gap-3">
-                          <AccountAvatar
-                            name={u.name || u.email || u.phone || "User"}
-                            url={u.avatar_url}
-                          />
-                          <div className="min-w-0">
-                            <p className="break-words font-semibold">
-                              {u.name || "User"}
-                            </p>
-                            <p className="break-all text-xs text-white/75">
-                              {u.email || u.phone || "Email unavailable"}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="p-4">{countryName(u.country)}</td>
-                      <td className="p-4">
-                        {locationsFailed ? (
-                          "Unavailable"
-                        ) : locations[u.id] ? (
-                          <>
-                            <span>
-                              {[
-                                locations[u.id].city,
-                                locations[u.id].region,
-                                countryName(locations[u.id].country),
-                              ]
-                                .filter(Boolean)
-                                .join(", ")}
-                            </span>
-                            <span className="mt-1 block text-xs text-white/50">
-                              {date(locations[u.id].seen)}
-                            </span>
-                          </>
-                        ) : (
-                          "Unknown"
-                        )}
-                      </td>
-                      <td className="p-4">{date(u.created_at)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {!data?.recent_users.length && (
-              <p className="p-8 text-center text-white/50">
-                No recent accounts.
-              </p>
-            )}
-          </section>
+          <AdminUsers
+            groups={data?.groups || []}
+            onOpenGroup={openGroup}
+            refreshToken={data}
+          />
         )}
         {tab === "Support" && (
           <section className="grid gap-3">
@@ -729,6 +630,7 @@ export default function AdminDashboard({
           <GroupPanel
             key={activeGroup.id}
             group={activeGroup}
+            initialTab={groupTab}
             close={() => setSelected(null)}
             refresh={load}
           />

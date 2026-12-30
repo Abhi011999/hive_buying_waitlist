@@ -31,19 +31,34 @@ export async function GET(request: NextRequest) {
     );
   }
   const gid = search.get("group");
-  const { data, error } = search.has("catalogue")
-    ? await supabase.rpc("hive_admin_catalogue")
-    : search.has("members") && gid
-      ? await supabase.rpc("hive_admin_group_members", { gid })
-      : gid
-        ? await supabase.rpc("hive_admin_messages", {
-            gid,
-            before_time: search.get("before"),
-            before_id: search.get("beforeId"),
-          })
-        : await supabase.rpc("hive_admin_snapshot", {
-            days: Math.min(365, Math.max(1, Number(search.get("days")) || 30)),
-          });
+  const { data, error } = search.has("users")
+    ? await supabase.rpc("hive_admin_users", {
+        search_text: (search.get("q") || "").slice(0, 200),
+        page_offset: Math.max(
+          0,
+          Math.min(1000000, Math.floor(Number(search.get("offset")) || 0)),
+        ),
+      })
+    : search.has("user")
+      ? await supabase.rpc("hive_admin_user_activity", {
+          uid: search.get("user"),
+        })
+      : search.has("catalogue")
+        ? await supabase.rpc("hive_admin_catalogue")
+        : search.has("members") && gid
+          ? await supabase.rpc("hive_admin_group_members", { gid })
+          : gid
+            ? await supabase.rpc("hive_admin_messages", {
+                gid,
+                before_time: search.get("before"),
+                before_id: search.get("beforeId"),
+              })
+            : await supabase.rpc("hive_admin_snapshot", {
+                days: Math.min(
+                  365,
+                  Math.max(1, Number(search.get("days")) || 30),
+                ),
+              });
   if (error) {
     console.error("Admin dashboard:", error.message);
     return NextResponse.json(
@@ -63,6 +78,17 @@ export async function POST(request: NextRequest) {
   let result;
   if (body.action === "removeMessage" && typeof body.id === "string")
     result = await supabase.rpc("hive_admin_remove_message", { mid: body.id });
+  else if (
+    body.action === "sendMessage" &&
+    typeof body.id === "string" &&
+    typeof body.content === "string" &&
+    body.content.trim().length > 0 &&
+    body.content.trim().length <= 1000
+  )
+    result = await supabase.rpc("hive_admin_send_message", {
+      gid: body.id,
+      message_text: body.content.trim(),
+    });
   else if (
     body.action === "status" &&
     typeof body.id === "string" &&
@@ -85,7 +111,12 @@ export async function POST(request: NextRequest) {
   else return NextResponse.json({ error: "Invalid action" }, { status: 400 });
   if (result.error?.code === "PT409")
     return NextResponse.json(
-      { error: "Group status changed. Review the current status." },
+      {
+        error:
+          body.action === "sendMessage"
+            ? "This discussion is closed. Refresh the group."
+            : "Group status changed. Review the current status.",
+      },
       { status: 409 },
     );
   if (result.error)
