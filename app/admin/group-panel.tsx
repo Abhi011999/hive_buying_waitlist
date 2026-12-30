@@ -315,7 +315,7 @@ export function GroupPanel({
         {error && tab !== "Settings" && (
           <button
             onClick={() => setReload((n) => n + 1)}
-            className="p-3 text-rose-700">
+            className="p-3 text-destructive">
             Could not load {tab.toLowerCase()}. Try again
           </button>
         )}
@@ -413,7 +413,7 @@ export function GroupPanel({
                           disabled={saving || loading}
                           onClick={() => setChange({ message: m })}
                           aria-label={`Remove message by ${m.author}`}
-                          className="rounded-lg p-2 text-muted-foreground hover:bg-rose-100 hover:text-rose-700 sm:opacity-60 sm:focus:opacity-100 sm:group-hover:opacity-100">
+                          className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:opacity-60 sm:focus:opacity-100 sm:group-hover:opacity-100">
                           <Trash2 size={16} />
                         </button>
                       )}

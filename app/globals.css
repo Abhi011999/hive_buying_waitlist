@@ -247,3 +247,83 @@ h1, h2 {
     scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
 }
+
+/* Admin has its own saved theme, independent from buyer pages. */
+.admin-metric {
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+.admin-metric:hover {
+  border-color: hsl(var(--honey) / 0.65);
+  box-shadow: var(--shadow-small);
+}
+.admin-status-positive {
+  background: #d1fae5;
+  color: #065f46;
+}
+.admin-status-negative, .admin-error {
+  background: #ffe4e6;
+  color: #9f1239;
+  border-color: #fda4af;
+}
+
+html[data-admin-theme="dark"] {
+  color-scheme: dark;
+  --background: 38 12% 12%;
+  --foreground: 38 20% 92%;
+  --card: 36 11% 16%;
+  --card-foreground: 38 20% 92%;
+  --popover: 36 11% 17%;
+  --popover-foreground: 38 20% 92%;
+  --primary: 44 94% 59%;
+  --primary-foreground: 35 38% 15%;
+  --secondary: 37 11% 22%;
+  --secondary-foreground: 38 20% 92%;
+  --muted: 37 10% 22%;
+  --muted-foreground: 36 14% 71%;
+  --accent: 40 35% 24%;
+  --accent-foreground: 43 85% 81%;
+  --destructive: 0 78% 74%;
+  --destructive-foreground: 0 35% 15%;
+  --border: 35 10% 28%;
+  --input: 35 10% 28%;
+  --ring: 44 94% 59%;
+  --honey: 43 94% 55%;
+  --honey-ink: 43 90% 73%;
+  --shadow-raised: 6px 7px 16px #0005, -3px -3px 10px #ffffff04, inset 0 1px 0 #ffffff08;
+  --shadow-small: 3px 3px 8px #0004, inset 0 1px 0 #ffffff07;
+  --shadow-inset: inset 3px 3px 8px #0005, inset -2px -2px 6px #ffffff04;
+  --shadow-gold: 0 3px 12px #edb53923, inset 0 1px 1px #ffffff50;
+}
+html[data-admin-theme="dark"] :is(.neo-surface, .neo-control) {
+  border-color: hsl(var(--border));
+}
+html[data-admin-theme="dark"] .neo-gold {
+  border-color: #ecbe55;
+}
+html[data-admin-theme="dark"] .admin-brand {
+  filter: invert(1);
+}
+html[data-admin-theme="dark"] .admin-status-positive {
+  background: #143c30;
+  color: #9be8bd;
+}
+html[data-admin-theme="dark"] :is(.admin-status-negative,.admin-error) {
+  background: #48252d;
+  color: #ffb7c4;
+  border-color: #74414d;
+}
+html[data-admin-theme="dark"] .bg-foreground\/35 {
+  background-color: #0009;
+}
+.admin-join-bar {
+  background: #42988c;
+}
+.admin-chart-grid {
+  background-image: repeating-linear-gradient(
+    to top, transparent 0, transparent 43px,
+    hsl(var(--border) / 0.7) 43px, hsl(var(--border) / 0.7) 44px
+  );
+}
+html[data-admin-theme="dark"] .admin-join-bar {
+  background: #55baac;
+}

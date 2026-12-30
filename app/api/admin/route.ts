@@ -31,34 +31,56 @@ export async function GET(request: NextRequest) {
     );
   }
   const gid = search.get("group");
-  const { data, error } = search.has("users")
-    ? await supabase.rpc("hive_admin_users", {
-        search_text: (search.get("q") || "").slice(0, 200),
-        page_offset: Math.max(
-          0,
-          Math.min(1000000, Math.floor(Number(search.get("offset")) || 0)),
-        ),
+  const since = search.get("since") || null;
+  const until = search.get("until") || null;
+  if (
+    [since, until].some((value) => value && !Number.isFinite(Date.parse(value)))
+  )
+    return NextResponse.json(
+      { error: "Invalid reporting window" },
+      { status: 400 },
+    );
+  const paging = {
+    search_text: (search.get("q") || "").slice(0, 200),
+    page_offset: Math.max(
+      0,
+      Math.min(1000000, Math.floor(Number(search.get("offset")) || 0)),
+    ),
+    since_time: since,
+    until_time: until,
+  };
+  const { data, error } = search.has("memberships")
+    ? await supabase.rpc("hive_admin_memberships", {
+        ...paging,
+        current_only: search.get("mode") === "current",
+        purchase_timeline: (search.get("timeline") || "").slice(0, 50),
+        category_name: (search.get("category") || "").slice(0, 100),
       })
-    : search.has("user")
-      ? await supabase.rpc("hive_admin_user_activity", {
-          uid: search.get("user"),
+    : search.has("users")
+      ? await supabase.rpc("hive_admin_filtered_users", {
+          ...paging,
+          country_code: (search.get("country") || "").slice(0, 20),
         })
-      : search.has("catalogue")
-        ? await supabase.rpc("hive_admin_catalogue")
-        : search.has("members") && gid
-          ? await supabase.rpc("hive_admin_group_members", { gid })
-          : gid
-            ? await supabase.rpc("hive_admin_messages", {
-                gid,
-                before_time: search.get("before"),
-                before_id: search.get("beforeId"),
-              })
-            : await supabase.rpc("hive_admin_snapshot", {
-                days: Math.min(
-                  365,
-                  Math.max(1, Number(search.get("days")) || 30),
-                ),
-              });
+      : search.has("user")
+        ? await supabase.rpc("hive_admin_user_activity", {
+            uid: search.get("user"),
+          })
+        : search.has("catalogue")
+          ? await supabase.rpc("hive_admin_catalogue")
+          : search.has("members") && gid
+            ? await supabase.rpc("hive_admin_group_members", { gid })
+            : gid
+              ? await supabase.rpc("hive_admin_messages", {
+                  gid,
+                  before_time: search.get("before"),
+                  before_id: search.get("beforeId"),
+                })
+              : await supabase.rpc("hive_admin_snapshot", {
+                  days: Math.min(
+                    365,
+                    Math.max(1, Math.floor(Number(search.get("days")) || 30)),
+                  ),
+                });
   if (error) {
     console.error("Admin dashboard:", error.message);
     return NextResponse.json(

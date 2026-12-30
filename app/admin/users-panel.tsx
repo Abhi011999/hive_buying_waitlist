@@ -24,6 +24,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { Group } from "./dashboard";
+import { filterField, type ReportingWindow } from "./filters";
 
 type Account = {
   id: string;
@@ -80,12 +81,26 @@ export function AdminUsers({
   groups,
   onOpenGroup,
   refreshToken,
+  days = 30,
+  window,
+  initialRecent = false,
+  initialCountry = "",
+  countries = [],
 }: {
   groups: Group[];
   onOpenGroup: (group: Group) => void;
   refreshToken: unknown;
+  days?: number;
+  window?: ReportingWindow;
+  initialRecent?: boolean;
+  initialCountry?: string;
+  countries?: string[];
 }) {
   const [query, setQuery] = useState("");
+  const [recent, setRecent] = useState(initialRecent);
+  const [country, setCountry] = useState(initialCountry);
+  const start = window?.start;
+  const end = window?.end;
   const [offset, setOffset] = useState(0);
   const [result, setResult] = useState<{
     users: Account[];
@@ -102,13 +117,30 @@ export function AdminUsers({
     const timer = setTimeout(
       async () => {
         try {
-          const response = await fetch(
-            `/api/admin?${new URLSearchParams({ users: "1", q: query, offset: String(offset) })}`,
-            { signal: abort.signal },
-          );
+          const params = new URLSearchParams({
+            users: "1",
+            q: query,
+            offset: String(offset),
+            country,
+          });
+          if (recent && start && end) {
+            params.set("since", start);
+            params.set("until", end);
+          }
+          const response = await fetch(`/api/admin?${params}`, {
+            signal: abort.signal,
+          });
           if (!response.ok) throw new Error();
           const rows = await response.json();
-          if (!abort.signal.aborted) setResult(rows);
+          if (!abort.signal.aborted) {
+            if (offset > 0 && offset >= rows.total) {
+              setOffset(
+                Math.max(0, Math.floor((rows.total - 1) / pageSize) * pageSize),
+              );
+            } else {
+              setResult(rows);
+            }
+          }
         } catch {
           if (!abort.signal.aborted) setFailed(true);
         } finally {
@@ -121,14 +153,14 @@ export function AdminUsers({
       clearTimeout(timer);
       abort.abort();
     };
-  }, [query, offset, retry, refreshToken]);
+  }, [query, offset, retry, refreshToken, recent, country, start, end]);
 
   return (
     <section className="neo-surface overflow-hidden rounded-[1.5rem]">
       <div className="flex flex-wrap items-center justify-between gap-3 p-5">
         <div>
           <h2 className="font-semibold">
-            All accounts{" "}
+            {recent ? `New accounts · Last ${days} days` : "All accounts"}{" "}
             {result && (
               <span className="ml-1 text-honey-ink">{result.total}</span>
             )}
@@ -138,25 +170,67 @@ export function AdminUsers({
             activity.
           </p>
         </div>
-        <label className="neo-inset flex items-center gap-2 rounded-xl px-3 py-2">
-          <Search size={16} className="text-muted-foreground" />
-          <input
-            aria-label="Search accounts"
-            placeholder="Search name or email"
-            value={query}
+      </div>
+      <div className="space-y-3 px-4 pb-4 sm:px-5">
+        <div className="flex flex-wrap gap-2">
+          {[false, true].map((value) => (
+            <button
+              key={String(value)}
+              aria-pressed={recent === value}
+              onClick={() => {
+                setRecent(value);
+                setOffset(0);
+                setResult(null);
+              }}
+              className={`min-h-10 rounded-full px-4 text-sm font-medium ${recent === value ? "neo-gold" : "neo-control"}`}>
+              {value ? `Last ${days} days` : "All accounts"}
+            </button>
+          ))}
+        </div>
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <label className="neo-inset flex min-w-0 items-center gap-2 rounded-xl px-3">
+            <Search
+              size={16}
+              className="text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              aria-label="Search accounts"
+              placeholder="Search name, email or phone…"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setOffset(0);
+                setResult(null);
+              }}
+              className="min-h-11 w-full min-w-0 bg-transparent text-base outline-none sm:text-sm"
+              maxLength={200}
+            />
+          </label>
+          <select
+            aria-label="Filter signup country"
+            value={country}
             onChange={(e) => {
-              setQuery(e.target.value);
+              setCountry(e.target.value);
               setOffset(0);
+              setResult(null);
             }}
-            className="min-w-0 bg-transparent text-sm outline-none"
-            maxLength={200}
-          />
-        </label>
+            className={filterField}>
+            <option value="">All signup countries</option>
+            {[...new Set([...countries, initialCountry].filter(Boolean))]
+              .sort((a, b) => countryName(a).localeCompare(countryName(b)))
+              .map((code) => (
+                <option key={code} value={code}>
+                  {countryName(code)}
+                </option>
+              ))}
+          </select>
+        </div>
       </div>
       {failed && (
         <button
           onClick={() => setRetry((n) => n + 1)}
-          className="p-5 text-rose-700">
+          className="p-5 text-destructive">
           Could not load accounts. Retry.
         </button>
       )}
@@ -331,7 +405,7 @@ function AccountHistory({
         {failed && (
           <button
             onClick={() => setRetry((n) => n + 1)}
-            className="text-sm text-rose-700">
+            className="text-sm text-destructive">
             Could not load activity. Retry.
           </button>
         )}
