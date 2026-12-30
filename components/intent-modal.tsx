@@ -137,6 +137,7 @@ export function IntentModal({
                   <button
                     type="button"
                     key={key}
+                    aria-pressed={timeline === key}
                     onClick={() => {
                       setTimeline(key);
                       recordProductActivity(

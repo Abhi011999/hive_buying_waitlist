@@ -21,7 +21,7 @@ export default async function MyGroupsPage() {
   return (
     <main className="min-h-screen pb-20">
       <Header />
-      <div className="mx-auto max-w-3xl px-4 pt-28">
+      <div className="hive-page-enter mx-auto max-w-3xl px-4 pb-8 pt-24 sm:px-6 sm:pt-28">
         <div className="mb-8 flex items-start justify-between gap-2">
           <div>
             <h1 className="text-3xl font-bold">My Groups</h1>

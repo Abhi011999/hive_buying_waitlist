@@ -27,7 +27,7 @@ import {
   type Timeline,
 } from "@/lib/groups";
 import { ProgressRing } from "@/components/progress-ring";
-import { AccountAvatar } from "./account-avatar";
+import { AccountAvatar } from "@/components/account-avatar";
 import type { Group } from "./dashboard";
 
 type Chat = {

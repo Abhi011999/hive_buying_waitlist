@@ -10,7 +10,7 @@ export default async function NotificationsPage() {
   return (
     <main className="min-h-screen">
       <Header />
-      <div className="mx-auto max-w-3xl px-4 pb-24 pt-28">
+      <div className="hive-page-enter mx-auto max-w-3xl px-4 pb-24 pt-24 sm:px-6 sm:pt-28">
         <h1 className="text-3xl font-bold">Notifications</h1>
         <p className="mb-6 mt-2 text-muted-foreground">
           Updates from your buying groups.

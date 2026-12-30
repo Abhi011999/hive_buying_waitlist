@@ -30,6 +30,8 @@ export function AccountAvatar({
         <img
           src={safeUrl}
           alt=""
+          width={small ? 32 : 40}
+          height={small ? 32 : 40}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"

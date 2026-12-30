@@ -1,3 +1,4 @@
+import "lenis/dist/lenis.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Figtree } from "next/font/google";
@@ -104,8 +105,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         {/* End Google Tag Manager (noscript) */}
         <ClientProviders>
           {children}
+          <BottomNav />
         </ClientProviders>
-        <BottomNav />
         <Toaster richColors position="top-center" />
         <Analytics />
       </body>

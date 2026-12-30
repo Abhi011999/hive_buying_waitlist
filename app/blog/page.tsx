@@ -55,7 +55,7 @@ export default function BlogIndexPage() {
       />
       <Header />
 
-      <section className="mx-auto w-full max-w-5xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16">
+      <section className="hive-page-enter mx-auto w-full max-w-5xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16">
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Blog" }]} />
 
         <div className="mt-6 max-w-2xl">

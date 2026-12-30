@@ -284,7 +284,7 @@ export default function FAQsPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-between overflow-x-clip">
       <Header />
-      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 pt-24 sm:pt-28">
+      <div className="hive-page-enter w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 pt-24 sm:pt-28">
         {/* Header */}
         <div className="mb-12 sm:mb-16">
           <Link 

@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   Activity,
   ArrowUpRight,
@@ -196,8 +197,15 @@ export default function AdminDashboard({
               key={name}
               aria-pressed={tab === name}
               onClick={() => setTab(name)}
-              className={`flex min-w-0 shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2.5 text-center text-xs sm:flex-row sm:justify-start sm:gap-3 sm:px-3 sm:py-3 sm:text-left sm:text-sm ${tab === name ? "neo-gold font-semibold" : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"}`}>
-              <Icon size={18} />
+              className={`relative isolate flex min-w-0 shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2.5 text-center text-xs sm:flex-row sm:justify-start sm:gap-3 sm:px-3 sm:py-3 sm:text-left sm:text-sm ${tab === name ? "font-semibold text-primary-foreground" : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"}`}>
+              {tab === name && (
+                <motion.span
+                  layoutId="admin-navigation"
+                  className="neo-gold absolute inset-0 -z-10 rounded-xl"
+                  transition={{ type: "spring", stiffness: 450, damping: 38 }}
+                />
+              )}
+              <Icon size={18} aria-hidden="true" />
               {name}
             </button>
           ))}

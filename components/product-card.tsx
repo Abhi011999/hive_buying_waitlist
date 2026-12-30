@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, memo } from "react";
-import { Users, Shield, Lock, BadgeCheck, Tag } from "lucide-react";
+import { Users, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { IntentModal } from "@/components/intent-modal";
 import { ProductImageSlider } from "@/components/product-image-slider";
@@ -37,9 +37,9 @@ function ProductCardComponent({
 
   return (
     <>
-      <div className="flex h-full flex-col overflow-hidden rounded-[1.5rem] neo-surface p-3">
+      <div className="flex h-full flex-col overflow-hidden rounded-[1.35rem] neo-surface p-3">
         {/* Left: Product image slider */}
-        <div className="relative aspect-[4/3] overflow-hidden rounded-xl neo-inset p-1.5">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-secondary">
           <ProductImageSlider
             images={images}
             productName={product.name}
@@ -48,12 +48,12 @@ function ProductCardComponent({
         </div>
 
         {/* Right: Stats and info */}
-        <div className="flex flex-1 flex-col justify-between px-2 pb-2 pt-4 sm:px-3">
+        <div className="flex flex-1 flex-col justify-between px-2 pb-2 pt-3.5 sm:px-3">
           {/* Product name and brand */}
           <div>
             <div className="flex items-start justify-between gap-2">
               <div>
-                <Link href={`/groups/${product.id}`} className="text-xl font-semibold hover:underline">{product.name}</Link>
+                <Link href={`/groups/${product.id}`} className="break-words text-[1.15rem] font-semibold leading-snug hover:text-honey-ink hover:underline">{product.name}</Link>
                 {product.brand && (
                   <p className="text-sm text-muted-foreground">{product.brand}</p>
                 )}
@@ -61,12 +61,12 @@ function ProductCardComponent({
             </div>
 
             {/* Stats row */}
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-foreground/85">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5 rounded-lg bg-secondary/70 px-2.5 py-1.5 text-xs font-medium text-foreground/85">
                 <Users className="h-3.5 w-3.5" />
                 Group target: {product.target_group_size}
               </div>
-              <div className="flex items-center gap-1.5 rounded-full bg-emerald-100/70 px-3 py-1 text-xs font-medium text-emerald-800">
+              <div className="flex items-center gap-1.5 rounded-lg bg-emerald-100/70 px-2.5 py-1.5 text-xs font-medium text-emerald-800">
                 <Users className="h-3.5 w-3.5" />
                 {memberCount} interested
               </div>
@@ -87,32 +87,17 @@ function ProductCardComponent({
               </p>
             )}
 
-            {/* Trust icons */}
-            <div className="mt-3 flex items-center gap-3">
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Shield className="h-3.5 w-3.5" />
-                Verified
-              </div>
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Lock className="h-3.5 w-3.5" />
-                Secure
-              </div>
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <BadgeCheck className="h-3.5 w-3.5" />
-                Trusted
-              </div>
-            </div>
           </div>
 
           {/* CTA */}
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
             <Button
               onClick={() => setShowIntent(true)}
               className="rounded-full px-4 text-sm font-semibold"
             >
               Team up to buy
             </Button>
-            <Button asChild variant="outline" className="rounded-full"><Link href={`/groups/${product.id}`}>View details</Link></Button>
+            <Button asChild variant="ghost" className="rounded-full text-honey-ink"><Link href={`/groups/${product.id}`}>View details</Link></Button>
           </div>
         </div>
       </div>

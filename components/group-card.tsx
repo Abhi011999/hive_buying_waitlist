@@ -47,7 +47,7 @@ function GroupCardComponent({ membership, memberCount, lastMessage, group }: Gro
           <img
             loading="lazy" decoding="async" src={productImage(product.image_url)}
             alt={product.name}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-xl font-bold text-muted-foreground">
@@ -58,10 +58,10 @@ function GroupCardComponent({ membership, memberCount, lastMessage, group }: Gro
 
       {/* Info */}
       <div className="flex-1 min-w-0">
-        <h3 className="text-sm font-bold text-foreground sm:text-base">
+        <h3 className="break-words text-sm font-bold text-foreground sm:text-base">
           {product.name}
         </h3>
-        <div className="mt-0.5 flex items-center gap-2">
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
             <Users className="h-3 w-3" />
             {memberCount} members

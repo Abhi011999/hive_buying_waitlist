@@ -8,7 +8,7 @@ import {
   Search,
   Users,
 } from "lucide-react";
-import { AccountAvatar } from "./account-avatar";
+import { AccountAvatar } from "@/components/account-avatar";
 import {
   GROUP_STATUSES,
   TIMELINES,

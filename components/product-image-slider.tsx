@@ -2,7 +2,7 @@
 import { productImage } from "@/lib/product-image";
 
 import { useState } from "react";
-import { motion, AnimatePresence, PanInfo } from "framer-motion";
+import { motion, AnimatePresence, PanInfo, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 type ProductImage = {
@@ -20,6 +20,7 @@ export function ProductImageSlider({
   productName: string;
   fallbackImage?: string | null;
 }) {
+  const reduceMotion = useReducedMotion();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
 
@@ -117,14 +118,14 @@ export function ProductImageSlider({
             alt={`${productName} - Image ${currentIndex + 1}`}
             custom={direction}
             variants={variants}
-            initial="enter"
+            initial={reduceMotion ? false : "enter"}
             animate="center"
             exit="exit"
-            transition={{
+            transition={reduceMotion ? { duration: 0 } : {
               x: { type: "spring", stiffness: 300, damping: 30 },
               opacity: { duration: 0.2 },
             }}
-            drag="x"
+            drag={reduceMotion ? false : "x"}
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={1}
             onDragEnd={handleDragEnd}
@@ -147,19 +148,16 @@ export function ProductImageSlider({
       </div>
 
       {/* Thumbnail Dots */}
-      <div className="mt-2 flex justify-center gap-1.5 py-1">
+      <div className="flex flex-wrap justify-center gap-1 px-1 py-0.5">
         {allImages.map((_, index) => (
           <button
             key={index}
             onClick={() => goToSlide(index)}
-            className={cn(
-              "h-2 rounded-full transition-all duration-200",
-              index === currentIndex
-                ? "w-5 bg-primary"
-                : "w-2 bg-border hover:bg-honey",
-            )}
+            className="grid h-7 min-w-7 place-items-center rounded-full"
             aria-label={`Go to image ${index + 1}`}
-          />
+            aria-pressed={index === currentIndex}>
+            <span className={cn("h-2 rounded-full transition-colors", index === currentIndex ? "w-5 bg-honey-ink" : "w-2 bg-border hover:bg-honey")} />
+          </button>
         ))}
       </div>
     </div>

@@ -73,7 +73,7 @@ export default async function ExplorePage() {
   return (
     <main className="min-h-screen bg-background pb-20 lg:pb-0">
       <Header />
-      <div className="mx-auto max-w-7xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
+      <div className="hive-page-enter mx-auto max-w-7xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
         <div className="mb-8">
           <h1 className="text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
             Explore Categories
@@ -84,35 +84,36 @@ export default async function ExplorePage() {
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
-          {categories?.map((cat) => {
+          {categories?.map((cat, index) => {
             const Icon = iconMap[cat.icon || ""] || HomeIcon;
+            const isLastOdd = index === (categories?.length || 0) - 1 && (categories?.length || 0) % 2 === 1;
 
             return (
               <Link
                 key={cat.id}
                 href={`/explore/${cat.slug}`}
-                className="group flex flex-col items-center gap-3 rounded-[1.5rem] neo-surface p-3 sm:p-4 transition hover:border-accent hover:shadow-lg">
+                className={`group flex flex-col items-center gap-2 rounded-[1.25rem] neo-surface p-2.5 sm:p-3 transition-colors hover:border-honey/60 ${isLastOdd ? "max-sm:col-span-2 max-sm:flex-row max-sm:gap-4" : ""}`}>
                 {cat.image_url ? (
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-accent/10">
+                  <div className={`relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-accent/10 ${isLastOdd ? "max-sm:w-2/5 max-sm:shrink-0 max-sm:aspect-[16/10]" : ""}`}>
                     <img
                       src={cat.image_url}
                       alt={cat.name}
-                      className="h-full w-full object-cover transition group-hover:scale-105"
+                      className="h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
                     />
                   </div>
                 ) : (
-                  <div className="flex aspect-[4/3] w-full items-center justify-center rounded-xl bg-accent/20">
+                  <div className={`flex aspect-[4/3] w-full items-center justify-center rounded-xl bg-accent/20 ${isLastOdd ? "max-sm:w-2/5 max-sm:shrink-0 max-sm:aspect-[16/10]" : ""}`}>
                     <Icon className="h-10 w-10 text-muted-foreground" />
                   </div>
                 )}
-                <span className="text-sm font-semibold text-foreground/80 sm:text-base">
+                <span className="flex min-h-9 items-center justify-center text-center text-sm font-semibold text-foreground/90 sm:text-base">
                   {cat.name}
                 </span>
               </Link>
             );
           })}
         </div>
-        <h2 className="mb-5 mt-12 text-3xl font-semibold tracking-tight">All products</h2>
+        <h2 className="mb-5 mt-10 text-3xl font-semibold tracking-tight">All products</h2>
         <ProductDiscovery
           products={products || []}
           counts={counts}

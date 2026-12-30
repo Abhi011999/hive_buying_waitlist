@@ -68,12 +68,21 @@ export default async function GroupPage({
       .order("display_order"),
     getBuyerId().then(async (userId) => {
       if (!userId) return null;
-      const [detail, chat] = await Promise.all([
+      const [detail, chat, profile] = await Promise.all([
         supabase.rpc("hive_group_detail", { pid: productId }),
         supabase.rpc("hive_chat_page", { pid: productId }),
+        supabase
+          .from("profiles")
+          .select("full_name,avatar_url")
+          .eq("id", userId)
+          .maybeSingle(),
       ]);
       if (detail.error) throw detail.error;
-      return { group: detail.data as GroupDetail | null, chat: chat.data };
+      return {
+        group: detail.data as GroupDetail | null,
+        chat: chat.data,
+        profile: profile.data,
+      };
     }),
   ]);
 
@@ -92,7 +101,7 @@ export default async function GroupPage({
   return (
     <main className="min-h-screen bg-background pb-20 lg:pb-0">
       <Header />
-      <div className="mx-auto max-w-4xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
+      <div className="hive-page-enter mx-auto max-w-4xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
         <Breadcrumb
           items={[
             { label: "Explore", href: "/explore" },
@@ -148,7 +157,7 @@ export default async function GroupPage({
             </div>
 
             {/* Trust badges */}
-            <div className="mt-3 flex items-center gap-3">
+            <div className="mt-3 flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Shield className="h-3.5 w-3.5" />
                 Verified
@@ -163,15 +172,6 @@ export default async function GroupPage({
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Social proof */}
-        <div className="neo-inset mt-6 rounded-xl px-5 py-3 text-center">
-          <p className="text-sm font-medium text-honey-ink">
-            {memberCount && memberCount > 0
-              ? `${memberCount} ${memberCount === 1 ? "person is" : "people are"} interested in buying this product`
-              : "Be the first to join this buying group!"}
-          </p>
         </div>
 
         {/* Join CTA for non-members */}
@@ -195,6 +195,7 @@ export default async function GroupPage({
                 : null
             }
             currentUserId={user}
+            currentUserProfile={memberData?.profile}
             isMember={isMember}
             groupId={group?.id}
             canPost={

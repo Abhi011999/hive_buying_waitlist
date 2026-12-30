@@ -93,7 +93,7 @@ export function PopularProducts() {
   function scroll(direction: number) {
     scrollContainerRef.current?.scrollBy({
       left: direction * 300,
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
   }
 
@@ -125,6 +125,7 @@ export function PopularProducts() {
       </div>
       <div
         ref={scrollContainerRef}
+        data-lenis-prevent-horizontal
         className="custom-scrollbar -mx-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-3 pb-6 pt-3 xl:mx-0 xl:grid xl:grid-cols-5 xl:overflow-visible xl:px-0">
         {products.map((product) => (
           <Link
@@ -159,7 +160,7 @@ export function PopularProducts() {
                   </span>
                 ))}
               </div>
-              <div className="neo-inset mt-4 grid grid-cols-2 gap-2 rounded-xl p-2.5">
+              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border/70 pt-3">
                 <div>
                   <p className="text-xl font-semibold tabular-nums leading-none text-honey-ink">
                     {product.activeGroups}
@@ -177,7 +178,7 @@ export function PopularProducts() {
                   </p>
                 </div>
               </div>
-              <span className="mt-4 flex items-center justify-between gap-2 text-sm font-semibold text-honey-ink">
+              <span className="mt-auto flex items-center justify-between gap-2 pt-4 text-sm font-semibold text-honey-ink">
                 Explore{" "}
                 <ChevronRight
                   size={17}

@@ -23,24 +23,20 @@ export default function HomePage() {
   return (
     <main className="min-h-screen overflow-x-clip">
       <Header />
-      <section className="mx-auto grid w-full max-w-[1320px] items-center gap-7 px-5 pb-12 pt-24 sm:gap-10 sm:px-8 sm:pb-16 sm:pt-32 lg:grid-cols-[1fr_0.97fr] lg:gap-16 lg:px-12 lg:pb-14 lg:pt-36">
-        <div className="min-w-0">
-          <div className="neo-control mb-5 inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold text-honey-ink">
-            <UsersRound size={16} aria-hidden="true" />
-            Community buying
-          </div>
-          <h1 className="max-w-xl text-[clamp(3rem,7vw,5.6rem)] font-semibold leading-[.98] tracking-[-0.065em] text-foreground">
+      <section className="mx-auto grid w-full max-w-[1320px] items-center gap-8 px-5 pb-9 pt-24 sm:gap-10 sm:px-8 sm:pb-16 sm:pt-32 lg:grid-cols-[1fr_0.97fr] lg:gap-16 lg:px-12 lg:pb-14 lg:pt-36">
+        <div className="min-w-0 hive-page-enter">
+          <h1 className="max-w-xl text-[clamp(2.8rem,7vw,5.6rem)] font-semibold leading-[1.02] tracking-[-0.055em] text-foreground">
             Team Up &amp;{" "}
             <span className="block text-honey-ink">Pay Less!</span>
           </h1>
-          <p className="mt-5 max-w-lg text-xl font-medium leading-snug sm:text-2xl">
+          <p className="mt-4 max-w-lg text-xl font-medium leading-snug sm:text-2xl">
             We help you pay less by not buying alone.
           </p>
-          <p className="mt-3 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <p className="mt-2.5 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
             When people who want the same product come together and buy as a
             group, everyone gets a better price than buying alone.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-2 sm:gap-3">
             <Link
               href="/explore"
               className="neo-gold inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-4 py-3 text-sm font-semibold sm:px-6 sm:text-base">
@@ -52,7 +48,7 @@ export default function HomePage() {
               How it works
             </Link>
           </div>
-          <div className="mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-2 sm:gap-3">
             <div className="flex -space-x-3" aria-hidden="true">
               {buyers.map((image) => (
                 <Image
@@ -84,7 +80,7 @@ export default function HomePage() {
         </div>
         <Link
           href="/explore/phones"
-          className="hero-showcase group relative isolate flex min-h-[340px] flex-col overflow-hidden rounded-[2.25rem] p-5 sm:min-h-[480px] sm:p-7 lg:min-h-[510px]">
+          className="hero-showcase hive-hero-enter group relative isolate flex min-h-[320px] flex-col overflow-hidden rounded-[2.25rem] p-5 sm:min-h-[480px] sm:p-7 lg:min-h-[510px]">
           <div className="relative z-10 flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="neo-control grid h-12 w-12 place-items-center rounded-2xl text-honey-ink">

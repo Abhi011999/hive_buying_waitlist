@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { AuthButtons } from "@/components/auth-buttons";
 import { useUnreadMessages } from "@/hooks/use-unread-messages";
@@ -16,7 +17,7 @@ export default function Header() {
   const pathname = usePathname();
   const { totalUnread } = useUnreadMessages();
   return (
-    <header className="hive-header fixed inset-x-0 top-0 z-50 px-4 py-3 sm:px-7 lg:px-10">
+    <header className="hive-header fixed inset-x-0 top-0 z-50 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-7 lg:px-10">
       <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3">
         <Link href="/" aria-label="HiveBuying home" className="shrink-0">
           <img
@@ -37,7 +38,14 @@ export default function Header() {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative rounded-full px-4 py-2 text-sm font-semibold transition-colors ${active ? "neo-control text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                className={`relative isolate rounded-full px-4 py-2 text-sm font-semibold transition-colors ${active ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                {active && (
+                  <motion.span
+                    layoutId="desktop-navigation"
+                    className="neo-control absolute inset-0 -z-10 rounded-full"
+                    transition={{ type: "spring", stiffness: 450, damping: 38 }}
+                  />
+                )}
                 {link.label}
                 {link.showBadge && totalUnread > 0 && (
                   <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold text-white">

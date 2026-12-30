@@ -125,7 +125,7 @@ export default async function CategoryPage({
   return (
     <main className="min-h-screen bg-background pb-20 lg:pb-0">
       <Header />
-      <div className="mx-auto max-w-7xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
+      <div className="hive-page-enter mx-auto max-w-7xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
         <Breadcrumb
           items={[{ label: "Explore", href: "/explore" }, { label: cat.name }]}
         />
